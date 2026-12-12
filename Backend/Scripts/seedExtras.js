@@ -1,5 +1,3 @@
-// Adds demo chats, media and unread notifications on top of `npm run seed`.
-// Deletes nothing, and does nothing if it has already run.
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
@@ -11,7 +9,6 @@ const Message = require("../models/messageSchema.models");
 const Notification = require("../models/notificationSchema.model");
 const { MEDIA_DIR } = require("../Middleware/MediaUpload.middleware");
 
-// A small gradient picture.
 const makePng = (width, height) => {
     const chunk = (type, data) => {
         const body = Buffer.concat([Buffer.from(type), data]);
@@ -43,7 +40,6 @@ const makePng = (width, height) => {
     ]);
 };
 
-// A one second beep.
 const makeWav = () => {
     const rate = 8000;
     const data = Buffer.alloc(rate * 2);
@@ -131,7 +127,6 @@ const seedExtras = async () => {
         await Conversation.findByIdAndUpdate(conversation._id, { lastMessage: last._id });
     }
 
-    // Unread badges for alice.
     await Notification.insertMany(
         [[bob, withBob], [bob, withBob], [charlie, withCharlie], [charlie, withCharlie]].map(
             ([sender, conversation]) => ({

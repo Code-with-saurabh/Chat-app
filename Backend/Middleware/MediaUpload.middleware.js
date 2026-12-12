@@ -3,12 +3,11 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const ApiError = require("../Utilities/ApiError");
+const { MAX_MEDIA_BYTES, MAX_AVATAR_BYTES } = require("../config/limits");
 
 const MEDIA_DIR = path.join(__dirname, "../uploads/media");
 fs.mkdirSync(MEDIA_DIR, { recursive: true });
 
-// The saved extension comes from this list, never from the uploaded file name,
-// so nobody can get an .html or .js file served from our origin.
 const MEDIA_TYPES = {
     "image/jpeg": ["image", ".jpg"],
     "image/png": ["image", ".png"],
@@ -28,19 +27,35 @@ const MEDIA_TYPES = {
     "application/pdf": ["file", ".pdf"],
 };
 
-const mediaUpload = multer({
-    storage: multer.diskStorage({
-        destination: (req, file, cb) => cb(null, MEDIA_DIR),
-        filename: (req, file, cb) =>
-            cb(null, `${crypto.randomUUID()}${MEDIA_TYPES[file.mimetype][1]}`),
-    }),
-    fileFilter: (req, file, cb) => {
-        if (Object.hasOwn(MEDIA_TYPES, file.mimetype)) return cb(null, true);
-        cb(new ApiError(400, "Only images, videos, audio and PDF files are allowed."));
-    },
-    limits: { fileSize: 25 * 1024 * 1024 },
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, MEDIA_DIR),
+    filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${MEDIA_TYPES[file.mimetype][1]}`),
 });
+
+const createUpload = (isAllowed, message, fileSize) =>
+    multer({
+        storage,
+        fileFilter: (req, file, cb) => {
+            if (Object.hasOwn(MEDIA_TYPES, file.mimetype) && isAllowed(file.mimetype)) {
+                return cb(null, true);
+            }
+            cb(new ApiError(400, message));
+        },
+        limits: { fileSize, files: 1 },
+    });
+
+const mediaUpload = createUpload(
+    () => true,
+    "Only images, videos, audio and PDF files are allowed.",
+    MAX_MEDIA_BYTES
+);
+
+const avatarUpload = createUpload(
+    (mimetype) => MEDIA_TYPES[mimetype][0] === "image",
+    "Profile picture must be a JPG, PNG, WEBP or GIF image.",
+    MAX_AVATAR_BYTES
+);
 
 const getMessageType = (mimetype) => MEDIA_TYPES[mimetype][0];
 
-module.exports = { mediaUpload, getMessageType, MEDIA_DIR };
+module.exports = { mediaUpload, avatarUpload, getMessageType, MEDIA_DIR };

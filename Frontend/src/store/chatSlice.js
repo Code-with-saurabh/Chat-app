@@ -1,74 +1,94 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-    activeConversation: null,
-    messages: [],
-    loadingMessages: false
+  activeChat: null,
+  messages: [],
+  loadingMessages: false,
+  highlightId: null,
+  notice: "",
 };
 
+const findMessage = (state, id) => state.messages.find((message) => message._id === id);
+
+const isForActiveChat = (state, message) =>
+  String(message.conversationId) === state.activeChat?.conversationId;
+
 const chatSlice = createSlice({
-    name: "chat",
-    initialState,
-    reducers: {
-        setActiveConversation: (state, action) => {
-            state.activeConversation = action.payload;
-        },
-        setMessages: (state, action) => {
-            state.messages = action.payload;
-        },
-        addMessage: (state, action) => {
-            state.messages.push(action.payload);
-        },
-        deleteMessage: (state, action) => {
-            const { messageId } = action.payload;
-            const msg = state.messages.find(m => m._id === messageId);
-            if (msg) {
-                msg.isDeleted = true;
-                msg.text = "This message was deleted";
-            }
-        },
-        editMessage: (state, action) => {
-            const { messageId, text } = action.payload;
-            const msg = state.messages.find(m => m._id === messageId);
-            if (msg) {
-                msg.text = text;
-                msg.isEdited = true;
-            }
-        },
-        clearChat: (state) => {
-            state.activeConversation = null;
-            state.messages = [];
-        },
-        setLoadingMessages: (state, action) => {
-            state.loadingMessages = action.payload;
-        },
-        updateActiveUserStatus: (state, action) => {
-            if (state.activeConversation) {
-                const { userId, isOnline, lastSeen } = action.payload;
-                const memberIds = (state.activeConversation.members || []).map(
-                    m => typeof m === "string" ? m : m._id?.toString() || m.toString()
-                );
-                if (memberIds.includes(userId)) {
-                    state.activeConversation = {
-                        ...state.activeConversation,
-                        online: isOnline,
-                        lastSeen: lastSeen || state.activeConversation.lastSeen
-                    };
-                }
-            }
-        }
-    }
+  name: "chat",
+  initialState,
+  reducers: {
+    openingChat: (state, { payload }) => ({
+      ...initialState,
+      activeChat: { userId: payload, conversationId: null },
+      loadingMessages: true,
+    }),
+    conversationReady: (state, { payload }) => {
+      state.activeChat.conversationId = payload;
+    },
+    messagesLoaded: (state, { payload }) => {
+      state.messages = payload;
+      state.loadingMessages = false;
+    },
+    openFailed: (state) => {
+      state.loadingMessages = false;
+      state.notice = "Could not open this chat.";
+    },
+    addMessage: (state, { payload }) => {
+      if (isForActiveChat(state, payload) && !findMessage(state, payload._id)) {
+        state.messages.push(payload);
+      }
+    },
+    confirmMessage: (state, { payload }) => {
+      const { tempId, message } = payload;
+      const index = state.messages.findIndex((item) => item._id === tempId);
+      if (index === -1) return;
+      if (findMessage(state, message._id)) state.messages.splice(index, 1);
+      else state.messages[index] = message;
+    },
+    failMessage: (state, { payload }) => {
+      const message = findMessage(state, payload);
+      if (message) message.status = "failed";
+    },
+    removeMessage: (state, { payload }) => {
+      state.messages = state.messages.filter((message) => message._id !== payload);
+    },
+    messageDeleted: (state, { payload }) => {
+      const message = findMessage(state, payload);
+      if (!message) return;
+      message.isDeleted = true;
+      message.text = "This message was deleted";
+      message.media = null;
+    },
+    messageEdited: (state, { payload }) => {
+      const message = findMessage(state, payload.messageId);
+      if (!message) return;
+      message.text = payload.text;
+      message.isEdited = true;
+    },
+    highlightMessage: (state, { payload }) => {
+      state.highlightId = payload;
+    },
+    setNotice: (state, { payload }) => {
+      state.notice = payload;
+    },
+    closeChat: () => initialState,
+  },
 });
 
 export const {
-    setActiveConversation,
-    setMessages,
-    addMessage,
-    deleteMessage,
-    editMessage,
-    clearChat,
-    setLoadingMessages,
-    updateActiveUserStatus
+  openingChat,
+  conversationReady,
+  messagesLoaded,
+  openFailed,
+  addMessage,
+  confirmMessage,
+  failMessage,
+  removeMessage,
+  messageDeleted,
+  messageEdited,
+  highlightMessage,
+  setNotice,
+  closeChat,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

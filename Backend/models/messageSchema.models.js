@@ -13,6 +13,10 @@ const messageSchema = new mongoose.Schema({
     },
     text: {
         type: String,
+        maxlength: 65536,
+    },
+    fileName: {
+        type: String,
     },
     media: {
         type: String,

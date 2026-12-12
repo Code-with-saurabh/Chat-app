@@ -1,117 +1,96 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "../../../Utilities/axios.js";
+import AuthLayout from "../AuthLayout.jsx";
+import api, { errorMessage } from "../../../Utilities/axios.js";
 import { ENDPOINTS } from "../../../constants/api.js";
-import "../auth.css";
-import { BrandIcon, CameraIcon, LockIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
+import { MAX_AVATAR_BYTES, MIN_PASSWORD_LENGTH } from "../../../constants/limits.js";
+import Avatar from "../../common/Avatar.jsx";
+import { CameraIcon, LockIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
 
-function Singin() {
-	const navigate = useNavigate();
+function Signup() {
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [photo, setPhoto] = useState(null);
 
-	const [formErr, setFormErr] = useState("");
-	const [loading, setLoading] = useState(false);
+  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
 
-	const handleForm = async (e) => {
-		e.preventDefault();
-		setFormErr("");
-		setLoading(true);
+  const handlePhoto = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_AVATAR_BYTES) {
+      setError("Profile picture must be 5 MB or smaller.");
+      return;
+    }
+    setError("");
+    setPhoto({ file, url: URL.createObjectURL(file) });
+  };
 
-		const form = e.target;
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
 
-		const username = form.username.value;
-		const email = form.email.value;
-		const password = form.password.value;
-		const file = form.file.files[0];
+    const { username, email, password } = event.target;
+    const data = new FormData();
+    data.append("username", username.value);
+    data.append("email", email.value);
+    data.append("password", password.value);
+    if (photo) data.append("file", photo.file);
 
-		const formData = new FormData();
-		formData.append("username", username);
-		formData.append("email", email);
-		formData.append("password", password);
-		formData.append("file", file);
+    try {
+      await api.post(ENDPOINTS.USERS.REGISTER, data);
+      navigate("/login", { state: { registered: true } });
+    } catch (requestError) {
+      setError(errorMessage(requestError, "Registration failed."));
+    } finally {
+      setLoading(false);
+    }
+  };
 
-		try {
-			const res = await axios.post(
-				ENDPOINTS.USERS.REGISTER,
-				formData
-			);
+  return (
+    <AuthLayout title={<>Join <em>Chat</em></>} subtitle="Create your account">
+      <form onSubmit={handleSubmit}>
+        <label className="field">
+          <span>Username</span>
+          <span className="field-box">
+            <UserIcon size={16} />
+            <input name="username" type="text" placeholder="Username" minLength={3} maxLength={30} required />
+          </span>
+        </label>
+        <label className="field">
+          <span>Email</span>
+          <span className="field-box">
+            <MailIcon size={16} />
+            <input name="email" type="email" placeholder="Email" required />
+          </span>
+        </label>
+        <label className="field">
+          <span>Password</span>
+          <span className="field-box">
+            <LockIcon size={16} />
+            <input name="password" type="password" placeholder="Password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required />
+          </span>
+        </label>
 
-			if (res.status === 201) {
-				localStorage.setItem("name", username);
-				navigate("/login");
-			}
-		} catch (error) {
-			if (error.response) {
-				setFormErr(error.response.data.message || "Registration failed");
-			} else {
-				setFormErr("Network error. Please try again.");
-			}
-			console.error("Registration error:", error);
-		} finally {
-			setLoading(false);
-		}
-	};
+        <input className="auth-file" type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handlePhoto} />
+        <label htmlFor="file" className="btn-ghost">
+          {photo ? <Avatar src={photo.url} alt="avatar" size={26} /> : <CameraIcon size={16} />}
+          {photo ? "Change Avatar" : "Add an Avatar"}
+        </label>
 
-	return (
-		<div className="auth">
-			<div className="auth-card">
-				<span className="brand-mark auth-mark">
-					<BrandIcon size={28} />
-				</span>
-				<h1>Join <em>Chat</em></h1>
-				<p className="auth-sub">Create your account</p>
+        <button type="submit" className="btn-primary" disabled={loading}>
+          {loading ? "Registering..." : "Sign Up"}
+        </button>
+      </form>
 
-				<form onSubmit={handleForm}>
-					<label className="field">
-						<span>Username</span>
-						<span className="field-box">
-							<UserIcon size={16} />
-							<input name="username" type="text" placeholder="Username" required />
-						</span>
-					</label>
-					<label className="field">
-						<span>Email</span>
-						<span className="field-box">
-							<MailIcon size={16} />
-							<input name="email" type="email" placeholder="Email" required />
-						</span>
-					</label>
-					<label className="field">
-						<span>Password</span>
-						<span className="field-box">
-							<LockIcon size={16} />
-							<input name="password" type="password" placeholder="Password" required />
-						</span>
-					</label>
+      {error && <p className="auth-error" role="alert">{error}</p>}
 
-					<input
-						className="auth-file"
-						name="file"
-						type="file"
-						id="file"
-						accept="image/*"
-					/>
-					<label htmlFor="file" className="btn-ghost">
-						<CameraIcon size={16} />
-						Add an Avatar
-					</label>
-
-					<button type="submit" className="btn-primary" disabled={loading}>
-						{loading ? "Registering..." : "Sign Up"}
-					</button>
-				</form>
-
-				{formErr && (
-					<p className="auth-error" role="alert">
-						{formErr}
-					</p>
-				)}
-
-				<p className="auth-switch">
-					Already have an account? <Link to="/login">Login</Link>
-				</p>
-			</div>
-		</div>
-	);
+      <p className="auth-switch">
+        Already have an account? <Link to="/login">Login</Link>
+      </p>
+    </AuthLayout>
+  );
 }
 
-export default Singin;
+export default Signup;

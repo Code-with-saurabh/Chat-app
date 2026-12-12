@@ -135,3 +135,9 @@
     gap: 6px;
   }
 }
+
+.UP-success {
+  margin: 18px 0 0;
+  color: var(--success);
+  font-size: 13px;
+}

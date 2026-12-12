@@ -1,77 +1,76 @@
 const Message = require("../models/messageSchema.models");
-const Conversation = require("../models/conversationSchema.models");
-const { deliverMessage } = require("./deliver");
+const { deliverMessage, emitToMembers } = require("./deliver");
+const { createSocketLimiter } = require("./guard");
+const { findMemberConversation } = require("../Utilities/membership");
+const { removeStoredFile } = require("../Utilities/storage");
+const { isObjectId, isValidText } = require("../Utilities/validators");
+
+const findOwnMessage = async (messageId, userId) => {
+    if (!isObjectId(messageId)) return null;
+    const message = await Message.findOne({ _id: messageId, sender: userId, isDeleted: false });
+    if (!message) return null;
+    const conversation = await findMemberConversation(message.conversationId, userId);
+    return conversation ? { message, conversation } : null;
+};
 
 module.exports = (io, socket) => {
-    socket.on("sendMessage", async ({
-        conversationId,
-        text,
-        media,
-        messageType
-    }) => {
-        try {
-            const senderId = socket.user._id;
+    const allow = createSocketLimiter(30, 10000);
 
-            const conversation = await Conversation.findById(conversationId);
-            if (!conversation || !conversation.members.some(m => m.toString() === senderId.toString())) {
-                return;
+    const handle = (event, handler) => {
+        socket.on(event, async (payload, ack) => {
+            const reply = typeof ack === "function" ? ack : () => {};
+            try {
+                if (!allow()) return reply({ error: "You are sending too fast. Please wait a moment." });
+                reply(await handler(payload || {}));
+            } catch (error) {
+                console.error(`${event} error:`, error);
+                reply({ error: "Something went wrong" });
             }
+        });
+    };
 
-            const newMessage = await Message.create({
-                conversationId,
-                sender: senderId,
-                text,
-                media,
-                messageType,
-            });
+    handle("sendMessage", async ({ conversationId, text }) => {
+        if (!isValidText(text)) return { error: "Message is empty or too long" };
 
-            await deliverMessage(io, conversation, newMessage, socket.user);
+        const conversation = await findMemberConversation(conversationId, socket.user._id);
+        if (!conversation) return { error: "Conversation not found" };
 
-        } catch (error) {
-            console.error("Message error:", error);
-        }
+        const message = await Message.create({
+            conversationId: conversation._id,
+            sender: socket.user._id,
+            text,
+        });
+
+        await deliverMessage(io, conversation, message, socket.user);
+        return { message };
     });
 
-    socket.on("deleteMessage", async ({ messageId }) => {
-        try {
-            const senderId = socket.user._id;
+    handle("editMessage", async ({ messageId, text }) => {
+        if (!isValidText(text)) return { error: "Message is empty or too long" };
 
-            const message = await Message.findById(messageId);
-            if (!message || message.sender.toString() !== senderId.toString()) {
-                return;
-            }
+        const found = await findOwnMessage(messageId, socket.user._id);
+        if (!found) return { error: "Message not found" };
 
-            message.isDeleted = true;
-            message.text = "This message was deleted";
-            message.media = null;
-            await message.save();
+        found.message.text = text;
+        found.message.isEdited = true;
+        await found.message.save();
 
-            io.emit("messageDeleted", { messageId, conversationId: message.conversationId });
-
-        } catch (error) {
-            console.error("Delete message error:", error);
-        }
+        emitToMembers(io, found.conversation, "messageEdited", { messageId, text });
+        return { ok: true };
     });
 
-    socket.on("editMessage", async ({ messageId, text }) => {
-        try {
-            const senderId = socket.user._id;
+    handle("deleteMessage", async ({ messageId }) => {
+        const found = await findOwnMessage(messageId, socket.user._id);
+        if (!found) return { error: "Message not found" };
 
-            if (!text || !text.trim()) return;
+        await removeStoredFile(found.message.media);
 
-            const message = await Message.findById(messageId);
-            if (!message || message.sender.toString() !== senderId.toString()) {
-                return;
-            }
+        found.message.isDeleted = true;
+        found.message.text = "This message was deleted";
+        found.message.media = null;
+        await found.message.save();
 
-            message.text = text;
-            message.isEdited = true;
-            await message.save();
-
-            io.emit("messageEdited", { messageId, text, conversationId: message.conversationId });
-
-        } catch (error) {
-            console.error("Edit message error:", error);
-        }
+        emitToMembers(io, found.conversation, "messageDeleted", { messageId });
+        return { ok: true };
     });
 };

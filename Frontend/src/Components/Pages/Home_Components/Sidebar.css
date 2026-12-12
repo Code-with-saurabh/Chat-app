@@ -25,3 +25,10 @@
     border-right: 0;
   }
 }
+
+.chatListEmpty {
+  padding: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}

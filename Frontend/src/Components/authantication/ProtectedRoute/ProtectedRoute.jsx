@@ -1,23 +1,26 @@
-import { Navigate } from "react-router-dom";
+import React from "react";
+import { Navigate, Outlet } from "react-router-dom";
+import { clearSession, getAccessToken, getRefreshToken, isTokenExpired } from "../../../Utilities/session.js";
+import { useRealtime } from "../../../hooks/useRealtime.js";
 
-const isTokenExpired = (token) => {
-    try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        return payload.exp * 1000 < Date.now();
-    } catch {
-        return true;
-    }
+const Session = () => {
+  useRealtime();
+  return <Outlet />;
 };
 
-const ProtectedRoute = ({ children }) => {
-    const token = sessionStorage.getItem("accessToken");
+const isSignedIn = () => {
+  const access = getAccessToken();
+  const refresh = getRefreshToken();
+  return Boolean((access && !isTokenExpired(access)) || (refresh && !isTokenExpired(refresh)));
+};
 
-    if (!token || isTokenExpired(token)) {
-        sessionStorage.clear();
-        return <Navigate to="/login" replace />;
-    }
+const ProtectedRoute = () => {
+  if (!isSignedIn()) {
+    clearSession();
+    return <Navigate to="/login" replace />;
+  }
 
-    return children;
+  return <Session />;
 };
 
 export default ProtectedRoute;

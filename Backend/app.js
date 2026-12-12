@@ -1,71 +1,44 @@
-const express = require('express');
-const cors = require('cors');
+const express = require("express");
+const cors = require("cors");
+const mongoose = require("mongoose");
 
-const config = require("./config/env");
+const { corsOptions } = require("./config/origins");
 const { MEDIA_DIR } = require("./Middleware/MediaUpload.middleware");
+const { securityHeaders, sanitizeInput } = require("./Middleware/Security.middleware");
+const { apiLimiter } = require("./Middleware/RateLimit.middleware");
+const errorMiddleware = require("./Middleware/Error.middleware");
 
 const app = express();
 
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  ...config.frontendUrl
-    .split(",")
-    .map((url) => url.trim())
-    .filter(Boolean),
-];
-
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      console.warn("Blocked by CORS:", origin);
-      callback(new Error("Not allowed by CORS"));
-    }
-  },
-  credentials: true,
-}));
-
+app.use(securityHeaders);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(sanitizeInput);
 
-// Chat media. File names are random, so the URL only reaches people who were sent it.
-app.use("/uploads/media", express.static(MEDIA_DIR, {
-  setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
-}));
-
-const refreshTokenRoutes = require("./routes/refreshToken.routes");
-app.use("/api", refreshTokenRoutes);
-
-const usersRouter = require('./routes/users');
-app.use('/api/users', usersRouter);
-
-const messagesRouter = require('./routes/messages');
-app.use('/api/messages', messagesRouter);
+app.use("/uploads/media", express.static(MEDIA_DIR));
 
 app.get("/", (req, res) => {
-  res.send("Hello from the server!");
+    res.send("Hello from the server!");
 });
 
 app.get("/api/health", (req, res) => {
-  const mongoose = require("mongoose");
-  res.status(200).json({
-    status: "ok",
-    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-  });
+    res.status(200).json({
+        status: "ok",
+        db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+    });
 });
 
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
+app.use("/api", apiLimiter);
+app.use("/api", require("./routes/refreshToken.routes"));
+app.use("/api/users", require("./routes/users"));
+app.use("/api/messages", require("./routes/messages"));
 
-  return res.status(statusCode).json({
-    success: false,
-    message: err.message || "Internal Server Error",
-  });
-});
+app.use(errorMiddleware);
 
 module.exports = { app };

@@ -1,46 +1,33 @@
-const fs = require("fs");
-const mongoose = require("mongoose");
-const config = require("../config/env");
 const Message = require("../models/messageSchema.models");
-const Conversation = require("../models/conversationSchema.models");
 const ApiResponse = require("../Utilities/ApiResponse");
 const ApiError = require("../Utilities/ApiError");
 const asyncHandler = require("../Utilities/AsyncHandler");
-const { uploadOnCloudinary } = require("../Utilities/Cloudinary");
+const { requireMemberConversation } = require("../Utilities/membership");
+const { storeFile, removeFile } = require("../Utilities/storage");
+const { asTrimmedString } = require("../Utilities/validators");
 const { getMessageType } = require("../Middleware/MediaUpload.middleware");
 const { deliverMessage } = require("../Sockets/deliver");
-
-const removeFile = (filePath) => fs.promises.unlink(filePath).catch(() => {});
-
-// Uses Cloudinary when it is configured, otherwise keeps the file on this server.
-const storeFile = async (file) => {
-    const { cloudName, apiKey, apiSecret } = config.cloudinary;
-    if (!cloudName || !apiKey || !apiSecret) return `/uploads/media/${file.filename}`;
-
-    const uploaded = await uploadOnCloudinary(file.path);
-    if (!uploaded) throw new ApiError(502, "File upload failed");
-    return uploaded.secure_url;
-};
+const { MAX_TEXT_LENGTH } = require("../config/limits");
 
 const sendMediaMessage = asyncHandler(async (req, res) => {
-    const { conversationId } = req.params;
     if (!req.file) throw new ApiError(400, "File is required");
 
-    const conversation = mongoose.isValidObjectId(conversationId)
-        ? await Conversation.findById(conversationId)
-        : null;
-    const isMember = conversation?.members.some(
-        (member) => member.toString() === req.user._id.toString()
-    );
+    const caption = asTrimmedString(req.body.text);
+    let conversation;
 
-    if (!isMember) {
+    try {
+        conversation = await requireMemberConversation(req.params.conversationId, req.user._id);
+        if (caption.length > MAX_TEXT_LENGTH) throw new ApiError(400, "Caption is too long");
+    } catch (error) {
         await removeFile(req.file.path);
-        throw new ApiError(403, "You are not part of this conversation");
+        throw error;
     }
 
     const message = await Message.create({
-        conversationId,
+        conversationId: conversation._id,
         sender: req.user._id,
+        text: caption || undefined,
+        fileName: req.file.originalname.slice(0, 200),
         media: await storeFile(req.file),
         messageType: getMessageType(req.file.mimetype),
     });

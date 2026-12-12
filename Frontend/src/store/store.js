@@ -1,15 +1,11 @@
-import { configureStore } from '@reduxjs/toolkit';
-import UserReducer from './userSlice';
-import chatReducer from './chatSlice';
-import secondUserReducer from './secondUserSlice';
-import notificationReducer from './notificationSlice.js';
+import { configureStore } from "@reduxjs/toolkit";
+import user from "./userSlice.js";
+import users from "./usersSlice.js";
+import chat from "./chatSlice.js";
+import notification from "./notificationSlice.js";
+
 const store = configureStore({
-	reducer: {
-		user: UserReducer,
-		chat: chatReducer,
-		 secondUser: secondUserReducer, 
-		 notification:notificationReducer
-	},
+  reducer: { user, users, chat, notification },
 });
 
 export default store;

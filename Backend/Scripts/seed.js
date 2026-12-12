@@ -42,7 +42,6 @@ const seed = async () => {
 
         const now = Date.now();
         const messages = [
-            // Conversation 0: alice <-> bob
             { conversationId: createdConversations[0]._id, sender: createdUsers[0]._id, text: "Hey Bob!", createdAt: new Date(now - 3600000 * 5) },
             { conversationId: createdConversations[0]._id, sender: createdUsers[1]._id, text: "Hi Alice! How are you?", createdAt: new Date(now - 3600000 * 4.5) },
             { conversationId: createdConversations[0]._id, sender: createdUsers[0]._id, text: "I'm good, just working on the chat app.", createdAt: new Date(now - 3600000 * 4) },
@@ -50,28 +49,23 @@ const seed = async () => {
             { conversationId: createdConversations[0]._id, sender: createdUsers[0]._id, text: "Yeah, can you review the PR later?", createdAt: new Date(now - 3600000 * 3) },
             { conversationId: createdConversations[0]._id, sender: createdUsers[1]._id, text: "Sure, I'll check it out after lunch.", createdAt: new Date(now - 3600000 * 2.5) },
 
-            // Conversation 1: alice <-> charlie
             { conversationId: createdConversations[1]._id, sender: createdUsers[0]._id, text: "Charlie, did you deploy the latest build?", createdAt: new Date(now - 7200000 * 3) },
             { conversationId: createdConversations[1]._id, sender: createdUsers[2]._id, text: "Yes, it's live on staging.", createdAt: new Date(now - 7200000 * 2.8) },
             { conversationId: createdConversations[1]._id, sender: createdUsers[0]._id, text: "Awesome, I'll test it now.", createdAt: new Date(now - 7200000 * 2.5) },
             { conversationId: createdConversations[1]._id, sender: createdUsers[2]._id, text: "Let me know if anything breaks.", createdAt: new Date(now - 7200000 * 2) },
 
-            // Conversation 2: bob <-> diana
             { conversationId: createdConversations[2]._id, sender: createdUsers[1]._id, text: "Diana, are you coming to the standup?", createdAt: new Date(now - 86400000) },
             { conversationId: createdConversations[2]._id, sender: createdUsers[3]._id, text: "Yes, joining in 5 minutes.", createdAt: new Date(now - 86400000 + 120000) },
             { conversationId: createdConversations[2]._id, sender: createdUsers[1]._id, text: "Cool, we need to discuss the new feature.", createdAt: new Date(now - 86400000 + 240000) },
 
-            // Conversation 3: charlie <-> edward
             { conversationId: createdConversations[3]._id, sender: createdUsers[2]._id, text: "Edward, the API rate limiter is ready.", createdAt: new Date(now - 172800000) },
             { conversationId: createdConversations[3]._id, sender: createdUsers[4]._id, text: "Great, I'll integrate it into the frontend.", createdAt: new Date(now - 172800000 + 600000) },
             { conversationId: createdConversations[3]._id, sender: createdUsers[2]._id, text: "Let me know if the response format works for you.", createdAt: new Date(now - 172800000 + 1200000) },
             { conversationId: createdConversations[3]._id, sender: createdUsers[4]._id, text: "Looks good, thanks!", createdAt: new Date(now - 172800000 + 1800000) },
 
-            // Conversation 4: alice <-> diana
             { conversationId: createdConversations[4]._id, sender: createdUsers[0]._id, text: "Diana, happy birthday! 🎂", createdAt: new Date(now - 259200000) },
             { conversationId: createdConversations[4]._id, sender: createdUsers[3]._id, text: "Thank you so much, Alice! 🥳", createdAt: new Date(now - 259200000 + 300000) },
 
-            // Conversation 5: bob <-> charlie
             { conversationId: createdConversations[5]._id, sender: createdUsers[1]._id, text: "Charlie, can you help with the database migration?", createdAt: new Date(now - 345600000) },
             { conversationId: createdConversations[5]._id, sender: createdUsers[2]._id, text: "Sure, I'll set up a meeting tomorrow.", createdAt: new Date(now - 345600000 + 600000) },
             { conversationId: createdConversations[5]._id, sender: createdUsers[1]._id, text: "Perfect, 10am works for me.", createdAt: new Date(now - 345600000 + 1200000) },
@@ -81,7 +75,6 @@ const seed = async () => {
         const createdMessages = await Message.insertMany(messages);
         console.log(`Created ${createdMessages.length} messages`);
 
-        // Update lastMessage for each conversation
         for (const conv of createdConversations) {
             const lastMsg = createdMessages
                 .filter(m => m.conversationId.toString() === conv._id.toString())

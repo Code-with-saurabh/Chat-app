@@ -5,46 +5,27 @@ const config = require("../config/env");
 cloudinary.config({
     cloud_name: config.cloudinary.cloudName,
     api_key: config.cloudinary.apiKey,
-    api_secret: config.cloudinary.apiSecret
+    api_secret: config.cloudinary.apiSecret,
 });
 
-const IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const isCloudinaryConfigured = () => {
+    const { cloudName, apiKey, apiSecret } = config.cloudinary;
+    return Boolean(cloudName && apiKey && apiSecret);
+};
 
-const uploadOnCloudinary = async (localFilePath) => {
+const uploadOnCloudinary = async (localFilePath, options = {}) => {
     try {
-        if (!localFilePath) return null;
-
-        const isImage = IMAGE_MIME_TYPES.some(type =>
-            localFilePath.toLowerCase().endsWith(type.replace("image/", "."))
-        );
-
-        const uploadOptions = {
+        return await cloudinary.uploader.upload(localFilePath, {
             resource_type: "auto",
             folder: "chat-app",
-        };
-
-        if (isImage) {
-            uploadOptions.quality = "auto:best";
-            uploadOptions.fetch_format = "auto";
-            uploadOptions.transformation = [
-                { width: 500, height: 500, crop: "limit" }
-            ];
-        }
-
-        const response = await cloudinary.uploader.upload(localFilePath, uploadOptions);
-
-        if (fs.existsSync(localFilePath)) {
-            fs.unlinkSync(localFilePath);
-        }
-
-        return response;
-
+            ...options,
+        });
     } catch (error) {
-        if (fs.existsSync(localFilePath)) {
-            fs.unlinkSync(localFilePath);
-        }
+        console.error("Cloudinary upload failed:", error.message);
         return null;
+    } finally {
+        await fs.promises.unlink(localFilePath).catch(() => {});
     }
 };
 
-module.exports = { uploadOnCloudinary };
+module.exports = { uploadOnCloudinary, isCloudinaryConfigured };

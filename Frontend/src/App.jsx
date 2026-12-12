@@ -1,40 +1,34 @@
 import React, { Suspense, lazy } from "react";
-import "./App.css";
-import SingIn from "./Components/authantication/Singin/Singin";
-const Home = lazy(() => import("./Components/Pages/Home"));
-import Login from "./Components/authantication/Login/Login";
-import { Routes, Route } from "react-router-dom";
-import HomeSkeleton from "./Components/Skeleton/HomeSkeleton";
+import { Navigate, Route, Routes } from "react-router-dom";
+import Signup from "./Components/authantication/Singin/Singin.jsx";
+import Login from "./Components/authantication/Login/Login.jsx";
 import ProtectedRoute from "./Components/authantication/ProtectedRoute/ProtectedRoute.jsx";
 import UpdateProfile from "./Components/authantication/UpdateProfile/UpdateProfile.jsx";
+import HomeSkeleton from "./Components/Skeleton/HomeSkeleton.jsx";
+
+const Home = lazy(() => import("./Components/Pages/Home.jsx"));
 
 function App() {
-	return (
-		<div className="App">
-			<Routes>
-				<Route
-					path="/"
-					element={
-						<ProtectedRoute>
-							<Suspense fallback={<div style={{ width: "100%" }}><HomeSkeleton /></div>}>
-								<Home />
-							</Suspense>
-						</ProtectedRoute>
-					}
-				/>
-				<Route
-					path="/update-profile"
-					element={
-						<ProtectedRoute>
-							<UpdateProfile />
-						</ProtectedRoute>
-					}
-				/>
-				<Route path="/login" element={<Login />} />
-				<Route path="/signup" element={<SingIn />} />
-			</Routes>
-		</div>
-	);
+  return (
+    <div className="App">
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<HomeSkeleton />}>
+                <Home />
+              </Suspense>
+            }
+          />
+          <Route path="/update-profile" element={<UpdateProfile />} />
+        </Route>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
 }
 
 export default App;

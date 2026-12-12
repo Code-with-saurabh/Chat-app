@@ -7,7 +7,6 @@ const getInitials = (name) => {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
-// Soft background + readable text, picked from the user's name.
 const colors = [
   ["#fde8ec", "#8a2338"], ["#e3f6dc", "#2b6a1c"], ["#fdf1cf", "#7a5a00"], ["#e1f0fd", "#14568a"],
   ["#ece7fd", "#463093"], ["#fbe4f8", "#82226f"], ["#dcf4f4", "#14666a"], ["#ffe9d9", "#8a4210"],

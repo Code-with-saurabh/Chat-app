@@ -3,26 +3,24 @@ const config = require("../config/env");
 const ApiError = require("../Utilities/ApiError");
 const ApiResponse = require("../Utilities/ApiResponse");
 const asyncHandler = require("../Utilities/AsyncHandler");
-const User = require("../models/userSchema.models.js");
-const RefreshToken = require("../models/refreshTokenSchema.models.js");
+const User = require("../models/userSchema.models");
+const RefreshToken = require("../models/refreshTokenSchema.models");
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
     const { refreshToken } = req.body;
 
-    if (!refreshToken) {
+    if (typeof refreshToken !== "string" || !refreshToken) {
         throw new ApiError(401, "Refresh token is required");
     }
 
-    const storedToken = await RefreshToken.findOne({ token: refreshToken });
-
-    if (!storedToken) {
+    if (!(await RefreshToken.exists({ token: refreshToken }))) {
         throw new ApiError(403, "Invalid refresh token");
     }
 
     let decoded;
     try {
         decoded = jwt.verify(refreshToken, config.jwt.refreshSecret);
-    } catch (error) {
+    } catch {
         throw new ApiError(403, "Refresh token expired or invalid");
     }
 
@@ -32,34 +30,19 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         throw new ApiError(404, "User not found");
     }
 
-    const newAccessToken = await user.accessToken();
-
     return res.status(200).json(
-        new ApiResponse(
-            200,
-            { accessToken: newAccessToken },
-            "Access token refreshed successfully"
-        )
+        new ApiResponse(200, { accessToken: await user.accessToken() }, "Access token refreshed successfully")
     );
 });
 
 const logout = asyncHandler(async (req, res) => {
     const { refreshToken } = req.body;
 
-    if (refreshToken) {
-        await RefreshToken.deleteOne({ token: refreshToken });
+    if (typeof refreshToken === "string" && refreshToken) {
+        await RefreshToken.deleteOne({ token: refreshToken, user: req.user._id });
     }
 
-    return res.status(200).json(
-        new ApiResponse(200, null, "Logged out successfully")
-    );
+    return res.status(200).json(new ApiResponse(200, null, "Logged out successfully"));
 });
 
-const cleanupExpiredTokens = asyncHandler(async () => {
-    const result = await RefreshToken.deleteMany({
-        expiresAt: { $lt: new Date() }
-    });
-    return result.deletedCount;
-});
-
-module.exports = { refreshAccessToken, logout, cleanupExpiredTokens };
+module.exports = { refreshAccessToken, logout };

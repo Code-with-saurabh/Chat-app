@@ -10,15 +10,12 @@ export default function HomeSkeleton() {
       <main className="panel">
       <div className="container">
 
-        {/* ========== SIDEBAR SKELETON ========== */}
         <div className="Sidebar">
 
-          {/* Search Skeleton */}
           <div className="searchSkWrapper">
             <div className="sk searchSk"></div>
           </div>
 
-          {/* Chat List Skeleton */}
           <div className="chatListSk">
             {Array.from({ length: 8 }).map((_, i) => (
               <div className="chatItemSk" key={i}>
@@ -33,15 +30,12 @@ export default function HomeSkeleton() {
 
         </div>
 
-        {/* ========== CHAT SKELETON ========== */}
         <div className="Chat">
 
-          {/* Chat Header */}
           <div className="chatHeaderSk">
             <div className="sk chatTitleSk"></div>
           </div>
 
-          {/* Messages */}
           <div className="messagesSk">
             {Array.from({ length: 10 }).map((_, i) => {
               const isOwner = i % 2 === 0;
@@ -57,7 +51,6 @@ export default function HomeSkeleton() {
             })}
           </div>
 
-          {/* Input Skeleton */}
           <div className="inputSkWrapper">
             <div className="sk inputSk"></div>
           </div>

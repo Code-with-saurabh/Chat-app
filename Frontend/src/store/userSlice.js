@@ -1,27 +1,18 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
+import { readAccount } from "../Utilities/session.js";
 
-const initialState = {
-  id: '',
-  username: '',
-  profileImage: '',
-};
-
-export const userSlice = createSlice({
-  name: 'user',
-  initialState,
+const userSlice = createSlice({
+  name: "user",
+  initialState: readAccount,
   reducers: {
-    addUser: (state, action) => {
-      state.id = action.payload.id;
-      state.username = action.payload.username;
-      state.profileImage = action.payload.profileImage;
-    },
-    removeUser: (state) => {
-      state.id = '';
-      state.username = '';
-      state.profileImage = '';
-    },
+    setUser: (state, { payload }) => ({
+      id: payload.id,
+      username: payload.username,
+      profileImage: payload.profileImage || "",
+    }),
+    removeUser: () => ({ id: "", username: "", profileImage: "" }),
   },
 });
 
-export const { addUser, removeUser } = userSlice.actions;
+export const { setUser, removeUser } = userSlice.actions;
 export default userSlice.reducer;

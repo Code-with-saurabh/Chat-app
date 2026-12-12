@@ -6,6 +6,18 @@
   background: var(--surface);
 }
 
+.auth-theme {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+
+.auth-success {
+  margin: 0 0 14px;
+  color: var(--success);
+  font-size: 13px;
+}
+
 .auth-card {
   display: flex;
   flex-direction: column;
@@ -13,12 +25,6 @@
   width: 100%;
   max-width: 348px;
   margin: auto;
-}
-
-.auth-mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
 }
 
 .auth-card h1 {
@@ -88,7 +94,6 @@
   cursor: not-allowed;
 }
 
-/* Visually hidden but still focusable. */
 .auth-file {
   position: absolute;
   width: 1px;

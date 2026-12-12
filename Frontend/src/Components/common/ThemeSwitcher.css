@@ -1,0 +1,41 @@
+.themeSwitcher {
+  position: relative;
+}
+
+.themeMenu {
+  position: absolute;
+  z-index: 30;
+  min-width: 130px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.themeMenu.right {
+  bottom: 0;
+  left: 100%;
+}
+
+.themeMenu.below {
+  top: 100%;
+  right: 0;
+}
+
+.themeMenu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+}
+
+.themeMenu button:hover,
+.themeMenu button.selected {
+  background: var(--soft);
+  color: var(--brand-strong);
+}

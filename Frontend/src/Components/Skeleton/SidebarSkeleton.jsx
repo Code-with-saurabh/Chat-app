@@ -7,12 +7,10 @@ export default function SidebarSkeleton() {
   return (
     <div className="Sidebar sidebarSkeleton">
       
-      {/* Search */}
       <div className="searchWrapperSk">
         <Skeleton className="searchSk" />
       </div>
 
-      {/* Chat users */}
       <div className="userListSk">
         {users.map((_, i) => (
           <div className="chatUserSk" key={i}>

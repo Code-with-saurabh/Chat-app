@@ -1,11 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-// Global styles first, so component styles can override them.
-import "./index.css";
-import App from "./App";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
+import "./index.css";
+import App from "./App";
 import store from "./store/store";
+import { initTheme } from "./theme/theme.js";
+
+initTheme();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -12,6 +12,10 @@ const notificationSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "conversation",
     },
+    messageId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "message",
+    },
     type: {
         type: String,
         enum: ["message", "friend_request"],

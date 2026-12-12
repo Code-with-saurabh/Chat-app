@@ -1,232 +1,166 @@
 import React, { useEffect, useState } from "react";
-import axios from "../../../Utilities/axios.js";
 import { useNavigate } from "react-router-dom";
-import "./UpdateProfile.css";
-import { addUser } from "../../../store/userSlice.js";
 import { useDispatch } from "react-redux";
+import "./UpdateProfile.css";
+import api, { errorMessage } from "../../../Utilities/axios.js";
 import { ENDPOINTS } from "../../../constants/api.js";
+import { MAX_AVATAR_BYTES, MIN_PASSWORD_LENGTH } from "../../../constants/limits.js";
+import { setUser } from "../../../store/userSlice.js";
+import { saveAccount, saveTokens } from "../../../Utilities/session.js";
+import { mediaUrl } from "../../../Utilities/media.js";
 import Avatar from "../../common/Avatar.jsx";
 import Navbar from "../../Pages/Home_Components/Navbar.jsx";
-import { BackIcon, CameraIcon, LockIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
+import PasswordFields from "./PasswordFields.jsx";
+import { BackIcon, CameraIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
+
+const EMPTY_PASSWORDS = { currentPassword: "", password: "" };
 
 const UpdateProfile = () => {
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
-    const [username, setUsername] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [profileImage, setProfileImage] = useState("");
-    const [file, setFile] = useState(null);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const [form, setForm] = useState({ username: "", email: "" });
+  const [passwords, setPasswords] = useState(EMPTY_PASSWORDS);
+  const [savedImage, setSavedImage] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-    const [loading, setLoading] = useState(false);
-    const [fetchLoading, setFetchLoading] = useState(true);
-    const [formErr, setFormErr] = useState("");
+  useEffect(() => {
+    api
+      .get(ENDPOINTS.USERS.ME)
+      .then((res) => {
+        const { username, email, profileImage } = res.data.data;
+        setForm({ username, email });
+        setSavedImage(profileImage || "");
+      })
+      .catch((requestError) => setError(errorMessage(requestError, "Failed to load profile.")))
+      .finally(() => setLoading(false));
+  }, []);
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const currentUsername = localStorage.getItem("name");
+  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
 
-                const res = await axios.get(`${ENDPOINTS.USERS.SEARCH}?username=${currentUsername}`);
-                if (!res.data?.data) {
-                    throw new Error("Unexpected response shape");
-                }
+  const handleChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
 
-                setUsername(res?.data?.data?.username);
-                setEmail(res?.data?.data?.email);
-                setProfileImage(res?.data?.data?.profileImage);
-            } catch (error) {
-                console.error(error);
-                setFormErr("Failed to load profile.");
-            } finally {
-                setFetchLoading(false);
-            }
-        };
+  const handlePhoto = (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_AVATAR_BYTES) {
+      setError("Profile picture must be 5 MB or smaller.");
+      return;
+    }
+    setError("");
+    setPhoto({ file, url: URL.createObjectURL(file) });
+  };
 
-        fetchUser();
-    }, []);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        setLoading(true);
-        setFormErr("");
-
-        try {
-            const formData = new FormData();
-
-            formData.append("username", username);
-            formData.append("email", email);
-
-            if (password) {
-                formData.append("password", password);
-            }
-
-            if (file) {
-                formData.append("file", file);
-            }
-
-            const res = await axios.post(
-                ENDPOINTS.USERS.UPDATE_PROFILE,
-                formData,
-                {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
-                }
-            );
-
-            localStorage.setItem("name", res.data.data.username);
-
-            const updatedUser = res.data.data;
-
-            sessionStorage.setItem("Username", updatedUser.username);
-            sessionStorage.setItem("profileImage", updatedUser.profileImage);
-
-            dispatch(
-                addUser({
-                    id: updatedUser.userId,
-                    username: updatedUser.username,
-                    profileImage: updatedUser.profileImage,
-                })
-            );
-
-            navigate("/");
-
-        } catch (error) {
-            console.error(error);
-
-            if (error.response) {
-                setFormErr(error.response.data.message);
-            } else {
-                setFormErr("Something went wrong.");
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    if (fetchLoading) {
-        return (
-            <div className="UP-page">
-                <Navbar />
-                <main className="panel">
-                    <p className="UP-loading">Loading your profile...</p>
-                </main>
-            </div>
-        );
+    if (passwords.password && passwords.password.length < MIN_PASSWORD_LENGTH) {
+      setError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
     }
 
-    return (
-        <div className="UP-page">
-            <Navbar />
+    setSaving(true);
 
-            <main className="panel">
-                <header className="panel-header">
-                    <button
-                        type="button"
-                        className="icon-btn"
-                        onClick={() => navigate(-1)}
-                        aria-label="Go back"
-                    >
-                        <BackIcon />
-                    </button>
+    const data = new FormData();
+    data.append("username", form.username);
+    data.append("email", form.email);
+    if (passwords.password) {
+      data.append("password", passwords.password);
+      data.append("currentPassword", passwords.currentPassword);
+    }
+    if (photo) data.append("file", photo.file);
 
-                    <h1>Update profile</h1>
-                    <span className="spacer" />
+    try {
+      const res = await api.post(ENDPOINTS.USERS.UPDATE_PROFILE, data);
+      const account = res.data.data;
 
-                    <button
-                        type="submit"
-                        form="UP-form"
-                        className="btn-primary"
-                        disabled={loading}
-                    >
-                        {loading ? "Saving..." : "Save changes"}
-                    </button>
-                </header>
+      saveTokens(account);
+      saveAccount(account);
+      dispatch(setUser(account));
+      setForm({ username: account.username, email: account.email });
+      setSavedImage(account.profileImage || "");
+      setPhoto(null);
+      setPasswords(EMPTY_PASSWORDS);
+      setSuccess("Profile updated.");
+    } catch (requestError) {
+      setError(errorMessage(requestError, "Could not update profile."));
+    } finally {
+      setSaving(false);
+    }
+  };
 
-                <div className="UP-body">
-                    <form id="UP-form" onSubmit={handleSubmit} className="UP-form">
-                        <h2>My Profile</h2>
-                        <p className="UP-intro">Your changes apply across your account right away.</p>
+  const avatarSource = photo?.url || mediaUrl(savedImage);
 
-                        <div className="UP-row">
-                            <span className="UP-label">Avatar</span>
-                            <div>
-                                <div className="UP-avatar-wrap">
-                                    <Avatar src={profileImage} alt={username} size={96} />
-                                    <label htmlFor="file" className="icon-btn UP-avatar-edit" title="Change profile picture">
-                                        <CameraIcon size={15} />
-                                    </label>
-                                    <input
-                                        id="file"
-                                        type="file"
-                                        accept="image/*"
-                                        className="UP-file"
-                                        onChange={(e) => setFile(e.target.files[0])}
-                                    />
-                                </div>
-                                {file && <p className="UP-hint">New photo selected -- save to apply</p>}
-                            </div>
-                        </div>
+  return (
+    <div className="UP-page">
+      <Navbar />
 
-                        <div className="UP-row">
-                            <label htmlFor="username" className="UP-label">Username</label>
-                            <span className="UP-input">
-                                <UserIcon size={16} />
-                                <input
-                                    id="username"
-                                    type="text"
-                                    name="username"
-                                    placeholder="Username"
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
-                                    required
-                                />
-                            </span>
-                        </div>
+      <main className="panel">
+        <header className="panel-header">
+          <button type="button" className="icon-btn" onClick={() => navigate("/")} aria-label="Go back">
+            <BackIcon />
+          </button>
+          <h1>Update profile</h1>
+          <span className="spacer" />
+          <button type="submit" form="UP-form" className="btn-primary" disabled={loading || saving}>
+            {saving ? "Saving..." : "Save changes"}
+          </button>
+        </header>
 
-                        <div className="UP-row">
-                            <label htmlFor="email" className="UP-label">Email</label>
-                            <span className="UP-input">
-                                <MailIcon size={16} />
-                                <input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    placeholder="Email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                />
-                            </span>
-                        </div>
+        {loading ? (
+          <p className="UP-loading">Loading your profile...</p>
+        ) : (
+          <div className="UP-body">
+            <form id="UP-form" onSubmit={handleSubmit} className="UP-form">
+              <h2>My Profile</h2>
+              <p className="UP-intro">Your changes apply across your account right away.</p>
 
-                        <div className="UP-row">
-                            <label htmlFor="password" className="UP-label">New password</label>
-                            <span className="UP-input">
-                                <LockIcon size={16} />
-                                <input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    placeholder="Leave blank to keep current"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                />
-                            </span>
-                        </div>
-
-                        {formErr && (
-                            <p className="UP-error" role="alert">
-                                {formErr}
-                            </p>
-                        )}
-                    </form>
+              <div className="UP-row">
+                <span className="UP-label">Avatar</span>
+                <div>
+                  <div className="UP-avatar-wrap">
+                    <Avatar key={avatarSource} src={avatarSource} alt={form.username} size={96} />
+                    <label className="icon-btn UP-avatar-edit" title="Change profile picture">
+                      <CameraIcon size={15} />
+                      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={handlePhoto} />
+                    </label>
+                  </div>
+                  {photo && <p className="UP-hint">New photo selected. Save to apply.</p>}
                 </div>
-            </main>
-        </div>
-    );
+              </div>
+
+              <div className="UP-row">
+                <label htmlFor="username" className="UP-label">Username</label>
+                <span className="UP-input">
+                  <UserIcon size={16} />
+                  <input id="username" name="username" type="text" value={form.username} onChange={handleChange} minLength={3} maxLength={30} required />
+                </span>
+              </div>
+
+              <div className="UP-row">
+                <label htmlFor="email" className="UP-label">Email</label>
+                <span className="UP-input">
+                  <MailIcon size={16} />
+                  <input id="email" name="email" type="email" value={form.email} onChange={handleChange} required />
+                </span>
+              </div>
+
+              <PasswordFields values={passwords} onChange={setPasswords} />
+
+              {error && <p className="UP-error" role="alert">{error}</p>}
+              {success && <p className="UP-success" role="status">{success}</p>}
+            </form>
+          </div>
+        )}
+      </main>
+    </div>
+  );
 };
 
 export default UpdateProfile;

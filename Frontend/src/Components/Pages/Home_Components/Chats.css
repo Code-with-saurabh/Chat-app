@@ -6,12 +6,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .Chats .userChat:hover {
-  background: #fafafa;
+  background: var(--hover);
 }
 
 .Chats .userChat.active {
@@ -31,8 +36,7 @@
   min-width: 0;
 }
 
-.Chats .userInfo > span {
-  grid-column: 1 / -1;
+.Chats .userName {
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
@@ -40,8 +44,13 @@
   white-space: nowrap;
 }
 
+.Chats .lastTime {
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .Chats .lastMessage {
-  margin: 3px 0 0;
+  margin-top: 3px;
   overflow: hidden;
   color: var(--muted);
   font-size: 12.5px;

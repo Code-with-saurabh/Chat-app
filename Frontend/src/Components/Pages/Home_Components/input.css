@@ -1,12 +1,12 @@
 .input {
   display: flex;
   flex-shrink: 0;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   margin: 0 10px 10px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -14,19 +14,25 @@
 .input .composer {
   flex: 1;
   min-width: 0;
+  max-height: 130px;
+  padding: 8px 0;
   border: 0;
   outline: 0;
+  resize: none;
   background: transparent;
   font-size: 14px;
+  line-height: 1.4;
 }
 
 .input:focus-within {
-  border-color: #cfcfcf;
+  border-color: var(--brand);
 }
 
-.input .btn-primary {
-  min-height: 36px;
-  padding: 0 16px;
+.input .sendBtn {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 @media (max-width: 480px) {
@@ -40,22 +46,47 @@
     height: 32px;
   }
 
-  .input .btn-primary {
-    padding: 0 12px;
-  }
 }
 
-.uploadStatus {
-  align-self: center;
-  margin: 0 10px 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
+.composerArea {
+  display: flex;
+  flex-direction: column;
+}
+
+.charCounter {
+  align-self: flex-end;
+  margin: 0 18px 4px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.uploadStatus.is-error {
+.charCounter.is-full {
   color: var(--danger);
+}
+
+.emojiPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-height: 140px;
+  margin: 0 10px 6px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.emojiPicker button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 20px;
+}
+
+.emojiPicker button:hover {
+  background: var(--soft);
 }

@@ -5,6 +5,7 @@ const config = require("./config/env");
 const { app } = require("./app");
 const connectDB = require("./Utilities/DatabaseConnection");
 const RefreshToken = require("./models/refreshTokenSchema.models.js");
+const { allowedOrigins } = require("./config/origins");
 
 const HOST = config.host;
 
@@ -12,7 +13,7 @@ const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: "*",
+        origin: allowedOrigins,
         methods: ["GET", "POST"],
     },
 });

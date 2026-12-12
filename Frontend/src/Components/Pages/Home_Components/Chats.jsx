@@ -1,85 +1,40 @@
-import React, { useState } from "react";
+import React from "react";
+import { useSelector } from "react-redux";
 import "./Chats.css";
-import { setSecondUser } from "../../../store/secondUserSlice";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  setActiveConversation,
-  setMessages,
-  setLoadingMessages,
-} from "../../../store/chatSlice.js";
-import axios from "../../../Utilities/axios.js";
-import { ENDPOINTS } from "../../../constants/api.js";
 import Avatar from "../../common/Avatar.jsx";
+import { useOpenChat } from "../../../hooks/useOpenChat.js";
+import { mediaUrl, previewText } from "../../../Utilities/media.js";
+import { dayLabel, formatTime } from "../../../Utilities/format.js";
 
-function Chats({ img, username, message, userId, unreadCount, online, lastSeen, typing }) {
-  const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
-  const isActive = useSelector(
-    (state) => state.chat.activeConversation?.username === username,
-  );
+const lastTime = (message) => {
+  if (!message?.createdAt) return "";
+  const day = dayLabel(message.createdAt);
+  return day === "Today" ? formatTime(message.createdAt) : day;
+};
 
-  const handleParticularUser = async () => {
-    if (loading) return;
-
-    try {
-      setLoading(true);
-      dispatch(setLoadingMessages(true));
-      dispatch(setMessages([]));
-
-      const { data } = await axios.post(ENDPOINTS.MESSAGES.CONVERSATION, {
-        receiverId: userId,
-      });
-
-      const conversation = data.data;
-
-      if (!conversation?._id) {
-        throw new Error("Conversation not found");
-      }
-
-      dispatch(
-        setActiveConversation({ ...conversation, username, profileImage: img, online, lastSeen }),
-      );
-
-      dispatch(
-        setSecondUser({
-          id: userId,
-          username: username,
-          profileImage: img,
-        }),
-      );
-
-      const messagesRes = await axios.get(
-        ENDPOINTS.MESSAGES.BY_CONVERSATION(conversation._id),
-      );
-
-      dispatch(setMessages(messagesRes.data.data || []));
-    } catch (error) {
-      console.error("Conversation error:", error.response?.data || error.message);
-    } finally {
-      dispatch(setLoadingMessages(false));
-      setLoading(false);
-    }
-  };
+function Chats({ user }) {
+  const openChat = useOpenChat();
+  const isActive = useSelector((state) => state.chat.activeChat?.userId === user.id);
+  const isTyping = useSelector((state) => state.users.typingIds.includes(user.id));
+  const unreadCount = useSelector((state) => state.notification.unread[user.conversationId] || 0);
 
   return (
     <div className="Chats">
-      <div
-        className={`userChat ${loading ? "disabled" : ""} ${isActive ? "active" : ""}`}
-        onClick={handleParticularUser}
-      >
+      <button type="button" className={`userChat ${isActive ? "active" : ""}`} onClick={() => openChat(user.id)}>
         <span className="avatarWrap">
-          <Avatar src={img} alt={username} size={40} />
-          {online && <span className="onlineDot" role="img" aria-label="online" />}
+          <Avatar key={user.profileImage} src={mediaUrl(user.profileImage)} alt={user.username} size={40} />
+          {user.isOnline && <span className="onlineDot" role="img" aria-label="online" />}
         </span>
 
-        <div className="userInfo">
-          <span>{username}</span>
-          <p className={`lastMessage ${typing ? "is-typing" : ""}`}>
-            {typing ? "typing..." : message || "Start conversation..."}
-          </p>
-          {unreadCount > 0 && <div className="chatBadge">{unreadCount}</div>}
-        </div>
-      </div>
+        <span className="userInfo">
+          <span className="userName">{user.username}</span>
+          <span className="lastTime">{lastTime(user.lastMessage)}</span>
+          <span className={`lastMessage ${isTyping ? "is-typing" : ""}`}>
+            {isTyping ? "typing..." : previewText(user.lastMessage) || "Start conversation..."}
+          </span>
+          {unreadCount > 0 && <span className="chatBadge">{unreadCount}</span>}
+        </span>
+      </button>
     </div>
   );
 }

@@ -4,13 +4,12 @@ import "./ChatSkeleton.css";
 export default function ChatSkeleton() {
   const fakeMessages = Array.from({ length: 9 }).map((_, i) => ({
     side: i % 2 === 0 ? "left" : "right",
-    size: ["sm", "md", "lg"][Math.floor(Math.random() * 3)],
+    size: ["sm", "md", "lg"][i % 3],
   }));
 
   return (
     <div className="Chat chatSkeletonWrapper">
 
-      {/* Header */}
       <div className="ChatInfo chatHeaderSk">
         <Skeleton className="chatTitleSk" />
         <div className="iconsSk">
@@ -20,7 +19,6 @@ export default function ChatSkeleton() {
         </div>
       </div>
 
-      {/* Messages */}
       <div className="messagesSk">
         {fakeMessages.map((msg, i) => (
           <div key={i} className={`msgRow ${msg.side}`}>
@@ -37,7 +35,6 @@ export default function ChatSkeleton() {
         ))}
       </div>
 
-      {/* Input */}
       <div className="inputWrapperSk">
         <Skeleton className="inputSk" />
       </div>

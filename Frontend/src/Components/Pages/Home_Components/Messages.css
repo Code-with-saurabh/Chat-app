@@ -31,7 +31,7 @@
   max-width: 70%;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(90deg, #fff 25%, #f4f4f4 50%, #fff 75%);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--soft) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: Skeltoe-message-shimmer 1.5s infinite;
 }
@@ -44,4 +44,40 @@
   100% {
     background-position: -200% 0;
   }
+}
+
+.messagesArea {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scrollDown {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  box-shadow: var(--shadow-pop);
+}
+
+.dayLabel {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.dayLabel span,
+.messagesEmpty {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.messagesEmpty {
+  width: fit-content;
+  margin: 24px auto;
 }

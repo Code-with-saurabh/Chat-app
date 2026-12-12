@@ -1,175 +1,128 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import "./input.css";
-import { useSelector, useDispatch } from 'react-redux';
-import { addMessage } from '../../../store/chatSlice.js';
-import { socket } from '../../../socket.js';
-import axios from '../../../Utilities/axios.js';
-import { ENDPOINTS } from '../../../constants/api.js';
-import { MAX_MEDIA_BYTES } from '../../../Utilities/media.js';
-import { ArrowUpIcon, ImageIcon, PlusIcon } from '../../common/Icons.jsx';
+import EmojiPicker from "./EmojiPicker.jsx";
+import { setNotice } from "../../../store/chatSlice.js";
+import { socket } from "../../../socket.js";
+import { useSendMessage } from "../../../hooks/useSendMessage.js";
+import { ACCEPTED_MEDIA, COUNTER_THRESHOLD, MAX_TEXT_LENGTH } from "../../../constants/limits.js";
+import { ClipIcon, ImageIcon, SendIcon, SmileIcon } from "../../common/Icons.jsx";
 
-function Input() {
-	const activeConversation = useSelector(
-		(state) => state.chat.activeConversation
-	);
-	const currentUserId = sessionStorage.getItem("id");
-	const conversationId = activeConversation?._id;
+function Input({ conversationId, receiverId, onFiles }) {
+  const dispatch = useDispatch();
+  const sendMessage = useSendMessage();
+  const notice = useSelector((state) => state.chat.notice);
+  const [text, setText] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
+  const textareaRef = useRef(null);
+  const typingTimer = useRef(null);
 
-	const secondUserId =
-		activeConversation?.members?.find(
-			(id) => id.toString() !== currentUserId.toString()
-		);
+  useEffect(() => {
+    const field = textareaRef.current;
+    field.style.height = "auto";
+    field.style.height = `${Math.min(field.scrollHeight, 130)}px`;
+  }, [text]);
 
-	const [currentMessage, setCurrentMessage] = useState("");
-	const [uploading, setUploading] = useState(false);
-	const [uploadError, setUploadError] = useState("");
-	const dispatch = useDispatch();
-	const typingTimeoutRef = useRef(null);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => dispatch(setNotice("")), 4000);
+    return () => clearTimeout(timer);
+  }, [notice, dispatch]);
 
-	const stopTyping = useCallback(() => {
-		if (socket.connected && secondUserId) {
-			socket.emit("stopTyping", {
-				receiverId: secondUserId
-			});
-		}
-	}, [secondUserId]);
+  useEffect(
+    () => () => {
+      clearTimeout(typingTimer.current);
+      socket.emit("stopTyping", { receiverId });
+    },
+    [receiverId]
+  );
 
-	useEffect(() => {
-		const handleMessage = (data) => {
-			dispatch(addMessage({
-				_id: data._id,
-				senderId: data.sender,
-				message: data.text,
-				media: data.media,
-				messageType: data.messageType,
-				timestamp: data.createdAt,
-				conversationId: data.conversationId
-			}));
-		};
+  const remaining = MAX_TEXT_LENGTH - text.length;
 
-		socket.on("receiveMessage", handleMessage);
+  const announceTyping = () => {
+    if (!socket.connected) return;
+    socket.emit("typing", { receiverId });
+    clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(() => socket.emit("stopTyping", { receiverId }), 2000);
+  };
 
-		return () => {
-			socket.off("receiveMessage", handleMessage);
-		};
-	}, [dispatch]);
+  const handleChange = (event) => {
+    setText(event.target.value);
+    announceTyping();
+  };
 
-	function handleMessage() {
-		if (!conversationId) return;
-		if (!currentMessage.trim()) return;
+  const submit = () => {
+    if (!text.trim()) return;
+    sendMessage(conversationId, text.trim());
+    setText("");
+    setShowEmoji(false);
+    clearTimeout(typingTimer.current);
+    socket.emit("stopTyping", { receiverId });
+  };
 
-		const timestamp = new Date().toISOString();
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      submit();
+    }
+  };
 
-		dispatch(
-			addMessage({
-				_id: Date.now(),
-				senderId: currentUserId,
-				message: currentMessage,
-				timestamp: timestamp,
-				conversationId,
-			})
-		);
+  const handlePaste = (event) => {
+    if (!event.clipboardData.files.length) return;
+    event.preventDefault();
+    onFiles(event.clipboardData.files);
+  };
 
-		socket.emit("sendMessage", {
-			conversationId: conversationId,
-			text: currentMessage,
-			messageType: "text"
-		});
+  const handleFiles = (event) => {
+    onFiles(event.target.files);
+    event.target.value = "";
+  };
 
-		setCurrentMessage("");
-		stopTyping();
-	}
+  const addEmoji = (emoji) => {
+    setText((current) => (current.length + emoji.length > MAX_TEXT_LENGTH ? current : current + emoji));
+    textareaRef.current.focus();
+  };
 
-	async function handleFile(e) {
-		const file = e.target.files[0];
-		// Lets the same file be picked again.
-		e.target.value = "";
-		if (!file || !conversationId) return;
-
-		if (file.size > MAX_MEDIA_BYTES) {
-			setUploadError("File must be 25 MB or smaller.");
-			return;
-		}
-
-		const formData = new FormData();
-		formData.append("file", file);
-		setUploadError("");
-		setUploading(true);
-
-		try {
-			const res = await axios.post(ENDPOINTS.MESSAGES.MEDIA(conversationId), formData);
-			const data = res.data.data;
-			dispatch(addMessage({
-				_id: data._id,
-				senderId: data.sender,
-				media: data.media,
-				messageType: data.messageType,
-				timestamp: data.createdAt,
-				conversationId: data.conversationId
-			}));
-		} catch (error) {
-			setUploadError(error.response?.data?.message || "Could not send the file.");
-		} finally {
-			setUploading(false);
-		}
-	}
-
-	function handleKeyDown(e) {
-		if (e.key === "Enter") {
-			handleMessage();
-		}
-	}
-
-	function handleCurrentMessage(e) {
-		setCurrentMessage(e.target.value);
-		e.preventDefault();
-
-		if (socket.connected) {
-			socket.emit("typing", {
-				receiverId: secondUserId
-			});
-
-			if (typingTimeoutRef.current) {
-				clearTimeout(typingTimeoutRef.current);
-			}
-
-			typingTimeoutRef.current = setTimeout(() => {
-				stopTyping();
-			}, 2000);
-		}
-	}
-
-	return (
-		<>
-		{(uploading || uploadError) && (
-			<p className={`uploadStatus ${uploadError && !uploading ? "is-error" : ""}`} role="status">
-				{uploading ? "Sending file..." : uploadError}
-			</p>
-		)}
-		<div className="input">
-			<input type="file" style={{ display: "none" }} id="file" accept="image/*,video/*,audio/*,application/pdf" onChange={handleFile} disabled={uploading} />
-			<label htmlFor="file" className="icon-btn" title="Send video, audio or PDF">
-				<PlusIcon />
-			</label>
-			<input type="file" style={{ display: 'none' }} id="img" accept="image/*" onChange={handleFile} disabled={uploading} />
-			<label htmlFor="img" className="icon-btn" title="Send image">
-				<ImageIcon />
-			</label>
-			<input type="text"
-				className="composer"
-				placeholder="Type a message"
-				aria-label="Type a message"
-				value={currentMessage}
-				onChange={handleCurrentMessage}
-				onKeyDown={handleKeyDown}
-			/>
-			<button type="button" className="btn-primary" onClick={handleMessage} disabled={!currentMessage.trim()}>
-				Send
-				<ArrowUpIcon size={15} />
-			</button>
-		</div>
-		</>
-	);
+  return (
+    <div className="composerArea">
+      {notice && <p className="chatNotice" role="alert">{notice}</p>}
+      {remaining <= COUNTER_THRESHOLD && (
+        <p className={`charCounter ${remaining === 0 ? "is-full" : ""}`}>
+          {remaining === 0 ? "Message limit reached" : `${remaining} characters left`}
+        </p>
+      )}
+      {showEmoji && <EmojiPicker onPick={addEmoji} />}
+      <div className="input">
+        <button type="button" className="icon-btn" onClick={() => setShowEmoji(!showEmoji)} aria-label="Emoji" title="Emoji">
+          <SmileIcon />
+        </button>
+        <label className="icon-btn" title="Photos and videos">
+          <ImageIcon />
+          <input type="file" multiple hidden accept="image/*,video/*" onChange={handleFiles} />
+        </label>
+        <label className="icon-btn" title="Document or audio">
+          <ClipIcon />
+          <input type="file" multiple hidden accept={ACCEPTED_MEDIA.join(",")} onChange={handleFiles} />
+        </label>
+        <textarea
+          ref={textareaRef}
+          className="composer"
+          placeholder="Type a message"
+          aria-label="Type a message"
+          rows={1}
+          value={text}
+          maxLength={MAX_TEXT_LENGTH}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          autoFocus
+        />
+        <button type="button" className="btn-primary sendBtn" onClick={submit} disabled={!text.trim()} aria-label="Send">
+          <SendIcon size={17} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
-export default React.memo(Input);
+export default Input;

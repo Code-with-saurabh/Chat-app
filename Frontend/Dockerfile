@@ -1,29 +1,22 @@
-FROM node:20-alpine AS build
-
-ARG VITE_API_URL=http://localhost:5000
-
+FROM node:20-alpine AS deps
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-
 RUN npm ci
 
+FROM deps AS dev
 COPY . .
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
 
-ENV NODE_ENV=production
+FROM deps AS build
+ARG VITE_API_URL=http://localhost:5000
 ENV VITE_API_URL=${VITE_API_URL}
+COPY . .
+RUN npm run build
 
-RUN echo "Building with VITE_API_URL=${VITE_API_URL}" \
-    && case "${VITE_API_URL}" in *localhost*) echo "WARNING: VITE_API_URL points to localhost. Set it to your deployed backend URL (e.g. https://your-backend.onrender.com) before deploying." ;; esac \
-    && npm run build
-
-FROM nginx:alpine
-
+FROM nginx:alpine AS production
 ENV PORT=10000
-
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/templates/default.conf.template
-
 EXPOSE 10000
-
 CMD ["nginx", "-g", "daemon off;"]

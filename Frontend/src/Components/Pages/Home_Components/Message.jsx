@@ -1,125 +1,111 @@
-import React, { useState } from 'react';
-import './Message.css';
-import { useDispatch } from 'react-redux';
-import { deleteMessage, editMessage } from '../../../store/chatSlice.js';
-import { socket } from '../../../socket.js';
-import { MoreIcon } from '../../common/Icons.jsx';
-import { mediaUrl } from '../../../Utilities/media.js';
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import "./Message.css";
+import MessageMedia from "./MessageMedia.jsx";
+import { removeMessage, setNotice } from "../../../store/chatSlice.js";
+import { socket } from "../../../socket.js";
+import { MAX_TEXT_LENGTH } from "../../../constants/limits.js";
+import { formatTime } from "../../../Utilities/format.js";
+import { MoreIcon } from "../../common/Icons.jsx";
+import { useSendMessage } from "../../../hooks/useSendMessage.js";
 
-function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, messageId, media, messageType }) {
+const LONG_TEXT = 700;
+
+function Message({ message, isOwner, isHighlighted, onOpenMedia }) {
   const dispatch = useDispatch();
+  const sendMessage = useSendMessage();
   const [showMenu, setShowMenu] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editText, setEditText] = useState(message);
+  const [draft, setDraft] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+  const { _id, text = "", media, isDeleted, isEdited, status, conversationId } = message;
 
-  const formatTimestamp = (timestamp) => {
-    const messageDate = new Date(timestamp);
-    if (isNaN(messageDate)) {
-      return "Invalid time";
-    }
-    let hours = messageDate.getHours();
-    const minutes = messageDate.getMinutes();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    const minutesFormatted = minutes < 10 ? `0${minutes}` : minutes;
-
-    return `${hours}:${minutesFormatted} ${ampm}`;
+  const request = (event, payload) => {
+    socket.timeout(10000).emit(event, payload, (error, response) => {
+      if (error || response?.error) dispatch(setNotice(response?.error || "Could not reach the server."));
+    });
   };
 
-  const handleDelete = () => {
-    dispatch(deleteMessage({ messageId }));
-    socket.emit("deleteMessage", { messageId });
+  const saveEdit = () => {
+    const next = draft.trim();
+    if (next && next !== text) request("editMessage", { messageId: _id, text: next });
+    setDraft(null);
+  };
+
+  const handleEditKey = (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      saveEdit();
+    }
+    if (event.key === "Escape") setDraft(null);
+  };
+
+  const retry = () => {
+    dispatch(removeMessage(_id));
+    sendMessage(conversationId, text);
+  };
+
+  const run = (action) => () => {
     setShowMenu(false);
+    action();
   };
 
-  const handleEdit = () => {
-    if (editText.trim() && editText !== message) {
-      dispatch(editMessage({ messageId, text: editText }));
-      socket.emit("editMessage", { messageId, text: editText });
-    }
-    setIsEditing(false);
-    setShowMenu(false);
-  };
-
-  const handleEditKeyDown = (e) => {
-    if (e.key === "Enter") {
-      handleEdit();
-    } else if (e.key === "Escape") {
-      setIsEditing(false);
-      setEditText(message);
-    }
-  };
-
-  const time = (
-    <span className="timestamp">{timestamp ? formatTimestamp(timestamp) : ""}</span>
-  );
-
-  const src = mediaUrl(media);
-
-  const renderContent = () => {
-    if (!src) return <p>{message}</p>;
-    if (messageType === "image") {
-      return (
-        <a href={src} target="_blank" rel="noreferrer">
-          <img className="msgMedia" src={src} alt="Shared attachment" loading="lazy" />
-        </a>
-      );
-    }
-    if (messageType === "video") {
-      return <video className="msgMedia" src={src} controls preload="metadata" />;
-    }
-    if (messageType === "audio") {
-      return <audio className="msgAudio" src={src} controls preload="metadata" />;
-    }
-    return (
-      <a className="msgFile" href={src} target="_blank" rel="noreferrer">
-        📄 Document
-      </a>
-    );
-  };
+  const isLong = text.length > LONG_TEXT;
+  const visibleText = isLong && !expanded ? `${text.slice(0, LONG_TEXT)}...` : text;
+  const hasMenu = !isDeleted && !status && (isOwner || text);
 
   return (
-    <div className={isOwner ? "Owner" : "Message"}>
+    <div className={`${isOwner ? "Owner" : "Message"} ${isHighlighted ? "highlighted" : ""}`} onMouseLeave={() => setShowMenu(false)}>
       <div className="messageRow">
         <div className="messageContenet">
-          {isDeleted ? (
-            <div className="msgBubble deletedBubble">
-              <p className="deletedMsg">{message}</p>
-              {time}
-            </div>
-          ) : isEditing ? (
+          {draft !== null ? (
             <div className="editInput">
-              <input
-                type="text"
-                value={editText}
-                onChange={(e) => setEditText(e.target.value)}
-                onKeyDown={handleEditKeyDown}
-                onBlur={handleEdit}
+              <textarea
+                value={draft}
+                maxLength={MAX_TEXT_LENGTH}
+                rows={3}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={handleEditKey}
+                onBlur={saveEdit}
                 autoFocus
               />
             </div>
           ) : (
-            <div className="msgBubble">
-              {renderContent()}
+            <div className={`msgBubble ${isDeleted ? "deletedBubble" : ""}`}>
+              {media && !isDeleted && <MessageMedia message={message} onOpen={onOpenMedia} />}
+              {(text || isDeleted) && (
+                <p className={isDeleted ? "deletedMsg" : ""}>
+                  {isDeleted ? "This message was deleted" : visibleText}
+                  {isLong && !isDeleted && (
+                    <button type="button" className="readMore" onClick={() => setExpanded(!expanded)}>
+                      {expanded ? "Show less" : "Read more"}
+                    </button>
+                  )}
+                </p>
+              )}
               <span className="msgMeta">
-                {isEdited && <span className="editedTag">edited</span>}
-                {time}
+                {isEdited && !isDeleted && <span className="editedTag">edited</span>}
+                {status === "sending" && <span className="editedTag">sending...</span>}
+                {status === "failed" && (
+                  <button type="button" className="retryBtn" onClick={retry}>Not sent. Retry</button>
+                )}
+                <span className="timestamp">{formatTime(message.createdAt)}</span>
               </span>
             </div>
           )}
-          {isOwner && !isDeleted && (
+          {hasMenu && (
             <div className="msgActions">
               <button type="button" className="msgMenuBtn" aria-label="Message options" onClick={() => setShowMenu(!showMenu)}>
                 <MoreIcon size={15} />
               </button>
               {showMenu && (
                 <div className="msgMenu">
-                  {!media && (
-                    <button onClick={() => { setIsEditing(true); setShowMenu(false); }}>Edit</button>
+                  {text && <button type="button" onClick={run(() => navigator.clipboard?.writeText(text))}>Copy</button>}
+                  {isOwner && !media && <button type="button" onClick={run(() => setDraft(text))}>Edit</button>}
+                  {isOwner && (
+                    <button type="button" className="danger" onClick={run(() => request("deleteMessage", { messageId: _id }))}>
+                      Delete
+                    </button>
                   )}
-                  <button onClick={handleDelete}>Delete</button>
                 </div>
               )}
             </div>
@@ -130,4 +116,4 @@ function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, m
   );
 }
 
-export default Message;
+export default React.memo(Message);

@@ -1,137 +1,107 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import "./Messages.css";
 import Message from "./Message.jsx";
-import { useSelector, useDispatch } from "react-redux";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { deleteMessage, editMessage } from "../../../store/chatSlice.js";
-import { socket } from "../../../socket.js";
+import { highlightMessage } from "../../../store/chatSlice.js";
+import { getUserId } from "../../../Utilities/session.js";
+import { dayLabel } from "../../../Utilities/format.js";
+import { ArrowDownIcon } from "../../common/Icons.jsx";
 
-function Messages() {
-  const parentRef = useRef(null);
+const MessagesSkeleton = () => (
+  <div className="Messages">
+    <div className="Skeltoe-message-wrapper">
+      {Array.from({ length: 10 }, (_, index) => (
+        <div key={index} className={`Skeltoe-message-row ${index % 2 === 0 ? "owner" : "receiver"}`}>
+          <div className="Skeltoe-message-bubble" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+function Messages({ onOpenMedia }) {
   const dispatch = useDispatch();
-  const loadingMessages = useSelector(
-    (state) => state.chat.loadingMessages
-  );
-  const messages = useSelector((state) => state.chat.messages);
-  const activeConversation = useSelector(
-    (state) => state.chat.activeConversation,
-  );
+  const parentRef = useRef(null);
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const { messages, loadingMessages, highlightId } = useSelector((state) => state.chat);
+  const currentUser = getUserId();
+  const lastId = messages[messages.length - 1]?._id;
 
-  const filteredMessages = useMemo(() => {
-    return messages.filter(
-      (msg) => msg.conversationId === activeConversation?._id,
-    );
-  }, [messages, activeConversation]);
-
-  const currentUser = sessionStorage.getItem("id");
-
-  useEffect(() => {
-    const handleMessageDeleted = ({ messageId, conversationId }) => {
-      if (conversationId === activeConversation?._id) {
-        dispatch(deleteMessage({ messageId }));
-      }
-    };
-
-    const handleMessageEdited = ({ messageId, text, conversationId }) => {
-      if (conversationId === activeConversation?._id) {
-        dispatch(editMessage({ messageId, text }));
-      }
-    };
-
-    socket.on("messageDeleted", handleMessageDeleted);
-    socket.on("messageEdited", handleMessageEdited);
-
-    return () => {
-      socket.off("messageDeleted", handleMessageDeleted);
-      socket.off("messageEdited", handleMessageEdited);
-    };
-  }, [activeConversation?._id, dispatch]);
-
-  const rowVirtualizer = useVirtualizer({
-    count: filteredMessages.length,
+  const virtualizer = useVirtualizer({
+    count: messages.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 80,
-    overscan: 5,
-    measureElement: (el) => el.getBoundingClientRect().height,
+    getItemKey: (index) => messages[index]._id,
+    estimateSize: () => 72,
+    overscan: 8,
   });
 
-  useEffect(() => {
-    if (filteredMessages.length > 0) {
-      rowVirtualizer.scrollToIndex(filteredMessages.length - 1);
-    }
-  }, [filteredMessages.length, rowVirtualizer]);
+  const scrollToBottom = () => virtualizer.scrollToIndex(messages.length - 1, { align: "end" });
 
-  if (loadingMessages) {
-    return (
-      <div className="Messages">
-        <div className="Skeltoe-message-wrapper">
-          {Array.from({ length: 12 }).map((_, index) => {
-            const isOwner = index % 2 === 0;
+  useEffect(() => {
+    if (!lastId) return undefined;
+    scrollToBottom();
+    const frame = requestAnimationFrame(scrollToBottom);
+    return () => cancelAnimationFrame(frame);
+  }, [lastId, loadingMessages]);
+
+  useEffect(() => {
+    if (!highlightId || loadingMessages) return undefined;
+    const index = messages.findIndex((message) => message._id === highlightId);
+    if (index === -1) return undefined;
+
+    const scroll = () => virtualizer.scrollToIndex(index, { align: "center" });
+    scroll();
+    const retry = setTimeout(scroll, 120);
+    const clear = setTimeout(() => dispatch(highlightMessage(null)), 2200);
+    return () => {
+      clearTimeout(retry);
+      clearTimeout(clear);
+    };
+  }, [highlightId, loadingMessages]);
+
+  const handleScroll = () => {
+    const { scrollHeight, scrollTop, clientHeight } = parentRef.current;
+    setShowScrollDown(scrollHeight - scrollTop - clientHeight > 300);
+  };
+
+  if (loadingMessages) return <MessagesSkeleton />;
+
+  return (
+    <div className="messagesArea">
+      <div className="Messages" ref={parentRef} onScroll={handleScroll}>
+        {messages.length === 0 && <p className="messagesEmpty">No messages yet. Say hello 👋</p>}
+        <div style={{ height: virtualizer.getTotalSize(), width: "100%", position: "relative" }}>
+          {virtualizer.getVirtualItems().map((row) => {
+            const message = messages[row.index];
+            const day = dayLabel(message.createdAt);
+            const showDay = row.index === 0 || day !== dayLabel(messages[row.index - 1].createdAt);
 
             return (
               <div
-                key={index}
-                className={`Skeltoe-message-row ${
-                  isOwner ? "owner" : "receiver"
-                }`}
+                key={row.key}
+                ref={virtualizer.measureElement}
+                data-index={row.index}
+                style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${row.start}px)` }}
               >
-                {!isOwner && (
-                  <div className="Skeltoe-message-avatar"></div>
-                )}
-
-                <div className="Skeltoe-message-bubble"></div>
-
-                {isOwner && (
-                  <div className="Skeltoe-message-avatar"></div>
-                )}
+                {showDay && <div className="dayLabel"><span>{day}</span></div>}
+                <Message
+                  message={message}
+                  isOwner={message.sender === currentUser}
+                  isHighlighted={message._id === highlightId}
+                  onOpenMedia={onOpenMedia}
+                />
               </div>
             );
           })}
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="Messages" ref={parentRef}>
-      <div
-        style={{
-          height: `${rowVirtualizer.getTotalSize()}px`,
-          width: "100%",
-          position: "relative",
-        }}
-      >
-        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-          const msg = filteredMessages[virtualRow.index];
-
-          return (
-            <div
-              key={msg._id}
-              ref={rowVirtualizer.measureElement}
-              data-index={virtualRow.index}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                transform: `translateY(${virtualRow.start}px)`,
-              }}
-            >
-              <Message
-                messageId={msg._id}
-                senderId={msg?.senderId || msg?.sender}
-                isOwner={(msg?.senderId || msg?.sender) === currentUser}
-                message={msg?.isDeleted ? "This message was deleted" : (msg?.message || msg?.text)}
-                timestamp={msg?.timestamp || msg?.createdAt}
-                isDeleted={msg?.isDeleted}
-                isEdited={msg?.isEdited}
-                media={msg?.media}
-                messageType={msg?.messageType}
-              />
-            </div>
-          );
-        })}
-      </div>
+      {showScrollDown && (
+        <button type="button" className="icon-btn scrollDown" onClick={scrollToBottom} aria-label="Scroll to latest">
+          <ArrowDownIcon />
+        </button>
+      )}
     </div>
   );
 }
