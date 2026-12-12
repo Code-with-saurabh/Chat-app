@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 const config = require("../config/env");
 const User = require("../models/userSchema.models");
 const Conversation = require("../models/conversationSchema.models");
@@ -22,7 +23,9 @@ const seed = async () => {
         await Message.deleteMany({});
         console.log("Cleared existing data");
 
-        const createdUsers = await User.insertMany(users);
+        const createdUsers = await User.insertMany(
+            users.map((u) => ({ ...u, Password: bcrypt.hashSync(u.Password, 10) }))
+        );
         console.log(`Created ${createdUsers.length} users`);
 
         const conversations = [
@@ -91,7 +94,7 @@ const seed = async () => {
 
         console.log("\nSeed completed successfully!");
         console.log("\nUsers created:");
-        createdUsers.forEach(u => console.log(`  - ${u.Username} (${u.Email}) / Password: ${u.Password}`));
+        users.forEach(u => console.log(`  - ${u.Username} (${u.Email}) / Password: ${u.Password}`));
 
         process.exit(0);
     } catch (error) {

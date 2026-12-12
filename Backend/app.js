@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 const config = require("./config/env");
+const { MEDIA_DIR } = require("./Middleware/MediaUpload.middleware");
 
 const app = express();
 
@@ -29,6 +30,11 @@ app.use(cors({
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// Chat media. File names are random, so the URL only reaches people who were sent it.
+app.use("/uploads/media", express.static(MEDIA_DIR, {
+  setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+}));
 
 const refreshTokenRoutes = require("./routes/refreshToken.routes");
 app.use("/api", refreshTokenRoutes);

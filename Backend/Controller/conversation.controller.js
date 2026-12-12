@@ -85,6 +85,7 @@ const deleteMessage = asyncHandler(async (req, res) => {
 
     message.isDeleted = true;
     message.text = "This message was deleted";
+    message.media = null;
     await message.save();
 
     return res.status(200).json(
@@ -139,11 +140,16 @@ const getNotifications = asyncHandler(async (req, res) => {
 
 const markNotificationsRead = asyncHandler(async (req, res) => {
     const userId = req.user._id;
-    const { notificationIds } = req.body;
+    const { notificationIds, conversationId } = req.body || {};
 
     if (notificationIds && notificationIds.length > 0) {
         await Notification.updateMany(
             { _id: { $in: notificationIds }, recipient: userId },
+            { $set: { isRead: true } }
+        );
+    } else if (conversationId) {
+        await Notification.updateMany(
+            { conversationId: String(conversationId), recipient: userId, isRead: false },
             { $set: { isRead: true } }
         );
     } else {

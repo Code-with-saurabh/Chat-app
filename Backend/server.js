@@ -18,6 +18,7 @@ const io = new Server(server, {
 });
 
 require("./Sockets")(io);
+app.set("io", io);
 
 const cleanupExpiredTokens = async () => {
     try {

@@ -6,6 +6,7 @@ const { uploadOnCloudinary } = require("../Utilities/Cloudinary");
 const User = require('../models/userSchema.models.js');
 const Conversation = require('../models/conversationSchema.models.js');
 const RefreshToken = require('../models/refreshTokenSchema.models.js');
+const { isUserOnline } = require('../Sockets/user.socket');
 
 const register = asyncHandler(async (req, res) => {
     const { username, email, password } = req.body;
@@ -128,6 +129,8 @@ const searchUser = asyncHandler(async (req, res) => {
                 id: user._id,
                 username: user.Username,
                 profileImage: user.ProfileImage,
+                isOnline: isUserOnline(req.app.get("io"), user._id),
+                lastSeen: user.lastSeen,
             })),
             `Users found`
         )
@@ -146,7 +149,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
     })
         .populate({
             path: "lastMessage",
-            select: "text sender createdAt"
+            select: "text sender createdAt messageType"
         })
         .populate({
             path: "members",
@@ -168,13 +171,14 @@ const getAllUsers = asyncHandler(async (req, res) => {
             id: otherUser._id,
             username: otherUser.Username,
             profileImage: otherUser.ProfileImage || DefaultImagePath || null,
-            isOnline: otherUser.isOnline,
+            isOnline: isUserOnline(req.app.get("io"), otherUser._id),
             lastSeen: otherUser.lastSeen,
             lastMessage: conv.lastMessage
                 ? {
                     text: conv.lastMessage.text || "",
                     sender: conv.lastMessage.sender || null,
-                    createdAt: conv.lastMessage.createdAt || null
+                    createdAt: conv.lastMessage.createdAt || null,
+                    messageType: conv.lastMessage.messageType
                 }
                 : null
         };
@@ -193,6 +197,8 @@ const getAllUsers = asyncHandler(async (req, res) => {
             id: user._id,
             username: user.Username,
             profileImage: user.ProfileImage || null,
+            isOnline: isUserOnline(req.app.get("io"), user._id),
+            lastSeen: user.lastSeen,
             lastMessage: null
         }));
 

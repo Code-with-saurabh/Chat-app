@@ -1,7 +1,6 @@
 const Message = require("../models/messageSchema.models");
 const Conversation = require("../models/conversationSchema.models");
-const Notification = require("../models/notificationSchema.model");
-const { onlineUsers } = require("./user.socket");
+const { deliverMessage } = require("./deliver");
 
 module.exports = (io, socket) => {
     socket.on("sendMessage", async ({
@@ -26,27 +25,7 @@ module.exports = (io, socket) => {
                 messageType,
             });
 
-            await Conversation.findByIdAndUpdate(conversationId, {
-                lastMessage: newMessage._id
-            });
-
-            const receivers = conversation.members.filter(
-                member => member.toString() !== senderId.toString()
-            );
-
-            receivers.forEach(receiverId => {
-                const receiverSocketId = onlineUsers.get(receiverId.toString());
-
-                if (receiverSocketId) {
-                    io.to(receiverSocketId).emit("receiveMessage", newMessage);
-                }
-
-                Notification.create({
-                    recipient: receiverId,
-                    sender: senderId,
-                    type: "message"
-                });
-            });
+            await deliverMessage(io, conversation, newMessage, socket.user);
 
         } catch (error) {
             console.error("Message error:", error);
@@ -64,6 +43,7 @@ module.exports = (io, socket) => {
 
             message.isDeleted = true;
             message.text = "This message was deleted";
+            message.media = null;
             await message.save();
 
             io.emit("messageDeleted", { messageId, conversationId: message.conversationId });
