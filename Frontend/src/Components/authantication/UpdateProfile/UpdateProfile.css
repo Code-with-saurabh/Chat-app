@@ -82,6 +82,16 @@
   font-size: 12px;
 }
 
+.UP-link {
+  display: block;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--danger);
+  font-size: 12px;
+}
+
 .UP-input {
   display: flex;
   align-items: center;

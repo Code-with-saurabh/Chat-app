@@ -2,6 +2,8 @@ const Notification = require("../models/notificationSchema.model");
 const ApiResponse = require("../Utilities/ApiResponse");
 const asyncHandler = require("../Utilities/AsyncHandler");
 const { isObjectId } = require("../Utilities/validators");
+const { findMemberConversation } = require("../Utilities/membership");
+const { markSeen } = require("../Sockets/receipts");
 
 const getNotifications = asyncHandler(async (req, res) => {
     const recipient = req.user._id;
@@ -27,6 +29,9 @@ const markNotificationsRead = asyncHandler(async (req, res) => {
     if (isObjectId(conversationId)) filter.conversationId = conversationId;
 
     await Notification.updateMany(filter, { $set: { isRead: true } });
+
+    const conversation = await findMemberConversation(conversationId, req.user._id);
+    if (conversation) await markSeen(req.app.get("io"), conversation, req.user._id);
 
     return res.status(200).json(new ApiResponse(200, null, "Notifications marked as read"));
 });

@@ -6,7 +6,7 @@ import { removeMessage, setNotice } from "../../../store/chatSlice.js";
 import { socket } from "../../../socket.js";
 import { MAX_TEXT_LENGTH } from "../../../constants/limits.js";
 import { formatTime } from "../../../Utilities/format.js";
-import { MoreIcon } from "../../common/Icons.jsx";
+import { MoreIcon, TickIcon } from "../../common/Icons.jsx";
 import { useSendMessage } from "../../../hooks/useSendMessage.js";
 
 const LONG_TEXT = 700;
@@ -52,6 +52,7 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia }) {
   const isLong = text.length > LONG_TEXT;
   const visibleText = isLong && !expanded ? `${text.slice(0, LONG_TEXT)}...` : text;
   const hasMenu = !isDeleted && !status && (isOwner || text);
+  const isSeen = Boolean(message.seenBy?.length);
 
   return (
     <div className={`${isOwner ? "Owner" : "Message"} ${isHighlighted ? "highlighted" : ""}`} onMouseLeave={() => setShowMenu(false)}>
@@ -89,6 +90,11 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia }) {
                   <button type="button" className="retryBtn" onClick={retry}>Not sent. Retry</button>
                 )}
                 <span className="timestamp">{formatTime(message.createdAt)}</span>
+                {isOwner && !status && !isDeleted && (
+                  <span className={`msgTicks ${isSeen ? "is-seen" : ""}`} role="img" aria-label={isSeen ? "Seen" : "Sent"}>
+                    <TickIcon double={isSeen} />
+                  </span>
+                )}
               </span>
             </div>
           )}

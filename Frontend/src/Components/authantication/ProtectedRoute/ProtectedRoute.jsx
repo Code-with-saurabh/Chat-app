@@ -2,10 +2,16 @@ import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { clearSession, getAccessToken, getRefreshToken, isTokenExpired } from "../../../Utilities/session.js";
 import { useRealtime } from "../../../hooks/useRealtime.js";
+import NotificationToast from "../../Notifications/NotificationToast.jsx";
 
 const Session = () => {
   useRealtime();
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <NotificationToast />
+    </>
+  );
 };
 
 const isSignedIn = () => {

@@ -30,10 +30,6 @@
 }
 
 .Search .userChat {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: left;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -55,4 +51,11 @@
   margin: 8px 8px 0;
   color: var(--danger);
   font-size: 12px;
+}
+
+.Search .userChat {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
 }

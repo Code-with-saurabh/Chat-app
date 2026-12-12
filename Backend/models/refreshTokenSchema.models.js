@@ -14,4 +14,7 @@ const refreshTokenSchema = new mongoose.Schema({
     }
 });
 
+refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+refreshTokenSchema.index({ token: 1 });
+
 module.exports = mongoose.model("refreshToken", refreshTokenSchema)

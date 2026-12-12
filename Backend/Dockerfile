@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /app
 ENV HOST=0.0.0.0
 COPY package.json package-lock.json ./
@@ -17,4 +17,5 @@ COPY . .
 RUN mkdir -p /app/uploads/media && chown -R node:node /app
 USER node
 EXPOSE 10000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 CMD wget -qO- http://127.0.0.1:${PORT}/api/health || exit 1
 CMD ["node", "server.js"]

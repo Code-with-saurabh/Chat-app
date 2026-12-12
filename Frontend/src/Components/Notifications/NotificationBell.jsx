@@ -5,7 +5,8 @@ import api from "../../Utilities/axios.js";
 import { ENDPOINTS } from "../../constants/api.js";
 import { markRead, selectUnreadCount } from "../../store/notificationSlice.js";
 import { useOpenChat } from "../../hooks/useOpenChat.js";
-import { previewText } from "../../Utilities/media.js";
+import { mediaUrl, previewText } from "../../Utilities/media.js";
+import { requestNotificationPermission } from "../../Utilities/desktopNotification.js";
 import { dayLabel, formatTime } from "../../Utilities/format.js";
 import Avatar from "../common/Avatar.jsx";
 import { BellIcon } from "../common/Icons.jsx";
@@ -29,7 +30,10 @@ const NotificationBell = () => {
 
   return (
     <div className="notifications">
-      <button type="button" className="icon-btn" onClick={() => setOpen(!open)} aria-label="Notifications">
+      <button type="button" className="icon-btn" onClick={() => {
+          requestNotificationPermission();
+          setOpen(!open);
+        }} aria-label="Notifications">
         {unreadCount > 0 && <span className="badge">{unreadCount > 99 ? "99+" : unreadCount}</span>}
         <BellIcon />
       </button>
@@ -52,7 +56,7 @@ const NotificationBell = () => {
                   onClick={() => openNotification(item)}
                   disabled={!item.sender}
                 >
-                  <Avatar src={item.sender?.ProfileImage} alt={item.sender?.Username} size={32} />
+                  <Avatar src={mediaUrl(item.sender?.ProfileImage)} alt={item.sender?.Username} size={32} />
                   <span className="notifContent">
                     <span className="notifSender">{item.sender?.Username}</span>
                     <span className="notifText">{previewText(item.messageId) || "sent you a message"}</span>

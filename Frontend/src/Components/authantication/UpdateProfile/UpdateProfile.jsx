@@ -11,6 +11,7 @@ import { mediaUrl } from "../../../Utilities/media.js";
 import Avatar from "../../common/Avatar.jsx";
 import Navbar from "../../Pages/Home_Components/Navbar.jsx";
 import PasswordFields from "./PasswordFields.jsx";
+import { useLogout } from "../../../hooks/useLogout.js";
 import { BackIcon, CameraIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
 
 const EMPTY_PASSWORDS = { currentPassword: "", password: "" };
@@ -18,6 +19,9 @@ const EMPTY_PASSWORDS = { currentPassword: "", password: "" };
 const UpdateProfile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const logout = useLogout();
+  const [saved, setSaved] = useState({ username: "", email: "" });
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [form, setForm] = useState({ username: "", email: "" });
   const [passwords, setPasswords] = useState(EMPTY_PASSWORDS);
   const [savedImage, setSavedImage] = useState("");
@@ -33,6 +37,7 @@ const UpdateProfile = () => {
       .then((res) => {
         const { username, email, profileImage } = res.data.data;
         setForm({ username, email });
+        setSaved({ username, email });
         setSavedImage(profileImage || "");
       })
       .catch((requestError) => setError(errorMessage(requestError, "Failed to load profile.")))
@@ -52,6 +57,7 @@ const UpdateProfile = () => {
       return;
     }
     setError("");
+    setRemovePhoto(false);
     setPhoto({ file, url: URL.createObjectURL(file) });
   };
 
@@ -75,6 +81,7 @@ const UpdateProfile = () => {
       data.append("currentPassword", passwords.currentPassword);
     }
     if (photo) data.append("file", photo.file);
+    if (removePhoto) data.append("removePhoto", "true");
 
     try {
       const res = await api.post(ENDPOINTS.USERS.UPDATE_PROFILE, data);
@@ -84,6 +91,8 @@ const UpdateProfile = () => {
       saveAccount(account);
       dispatch(setUser(account));
       setForm({ username: account.username, email: account.email });
+      setSaved({ username: account.username, email: account.email });
+      setRemovePhoto(false);
       setSavedImage(account.profileImage || "");
       setPhoto(null);
       setPasswords(EMPTY_PASSWORDS);
@@ -95,7 +104,21 @@ const UpdateProfile = () => {
     }
   };
 
-  const avatarSource = photo?.url || mediaUrl(savedImage);
+  const discardPhoto = () => {
+    if (photo) setPhoto(null);
+    else setRemovePhoto(true);
+  };
+
+  const logoutEverywhere = () =>
+    logout({ everywhere: true }).catch((requestError) =>
+      setError(errorMessage(requestError, "Could not log out from all devices."))
+    );
+
+  const avatarSource = removePhoto ? "" : photo?.url || mediaUrl(savedImage);
+  const hasChanges =
+    Boolean(photo || removePhoto || passwords.password) ||
+    form.username !== saved.username ||
+    form.email !== saved.email;
 
   return (
     <div className="UP-page">
@@ -108,7 +131,7 @@ const UpdateProfile = () => {
           </button>
           <h1>Update profile</h1>
           <span className="spacer" />
-          <button type="submit" form="UP-form" className="btn-primary" disabled={loading || saving}>
+          <button type="submit" form="UP-form" className="btn-primary" disabled={loading || saving || !hasChanges}>
             {saving ? "Saving..." : "Save changes"}
           </button>
         </header>
@@ -131,7 +154,12 @@ const UpdateProfile = () => {
                       <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={handlePhoto} />
                     </label>
                   </div>
-                  {photo && <p className="UP-hint">New photo selected. Save to apply.</p>}
+                  {(photo || removePhoto) && <p className="UP-hint">Save to apply your photo change.</p>}
+                  {avatarSource && (
+                    <button type="button" className="UP-link" onClick={discardPhoto}>
+                      {photo ? "Discard new photo" : "Remove photo"}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -139,7 +167,7 @@ const UpdateProfile = () => {
                 <label htmlFor="username" className="UP-label">Username</label>
                 <span className="UP-input">
                   <UserIcon size={16} />
-                  <input id="username" name="username" type="text" value={form.username} onChange={handleChange} minLength={3} maxLength={30} required />
+                  <input id="username" name="username" type="text" value={form.username} onChange={handleChange} maxLength={30} required />
                 </span>
               </div>
 
@@ -155,6 +183,13 @@ const UpdateProfile = () => {
 
               {error && <p className="UP-error" role="alert">{error}</p>}
               {success && <p className="UP-success" role="status">{success}</p>}
+
+              <div className="UP-row">
+                <span className="UP-label">Security</span>
+                <div>
+                  <button type="button" className="btn-ghost" onClick={logoutEverywhere}>Log out from all devices</button>
+                </div>
+              </div>
             </form>
           </div>
         )}

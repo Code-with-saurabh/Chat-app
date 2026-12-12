@@ -141,6 +141,13 @@ export const NextIcon = (props) => (
     <path d="m9 18 6-6-6-6" />
   </Icon>
 );
+export const TickIcon = ({ double = false }) => (
+  <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m1 6 3 3 6-8" />
+    {double && <path d="m8 8.500.500.500 6.500-8" />}
+  </svg>
+);
+
 export const ArrowDownIcon = (props) => (
   <Icon {...props}>
     <path d="M12 5v14M6 13l6 6 6-6" />

@@ -8,15 +8,6 @@
   padding: 10px 0 12px;
 }
 
-.Navbar .rail-logo {
-  display: inline-flex;
-  transition: transform 0.2s ease;
-}
-
-.Navbar .rail-logo:hover {
-  transform: rotate(-8deg) scale(1.08);
-}
-
 .Navbar .rail-link {
   display: inline-flex;
   align-items: center;
@@ -54,4 +45,8 @@
   .Navbar {
     width: 48px;
   }
+}
+
+.Navbar .rail-logo {
+  display: inline-flex;
 }

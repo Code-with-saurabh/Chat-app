@@ -1,6 +1,18 @@
 # Bugs
 
-## Theek kiye
+## Is baar theek kiye (test karna baaki hai)
+
+- CSS last push se pehle wala wapas lagaya.
+- `/update-profile`: purana username naye rule se match na ho to kuch bhi save nahi hota tha.
+- Purani notification par click karne se list neeche scroll ho jati thi, exact message par nahi rukti thi.
+- Download fail hone par file nayi tab me khul jati thi.
+- PDF viewer me PDF preview ki jagah download ho sakta tha.
+- Notification list me bina Cloudinary wali profile photo nahi dikhti thi.
+- Password badalne ke baad purana access token chalta rehta tha.
+- Refresh token database me plain text me save hota tha.
+- File ka content check nahi hota tha, sirf type ka naam dekha jata tha.
+
+## Pehle theek kiye
 
 ### Security
 - Koi bhi logged-in user kisi bhi conversation ke messages padh aur search kar sakta tha.
@@ -32,13 +44,21 @@
 - Backend MongoDB ready hone se pehle start ho jata tha.
 
 ## Abhi baaki
+
 - Secrets git history me ab bhi hain. MongoDB password, imgbb key aur Cloudinary keys badalna zaroori hai.
 - `Frontend/.env` git me tracked hai.
-- Messages ek saath load hote hain, lambi chat slow hogi.
-- Android Chrome par PDF page ke andar preview nahi hota, Download button use karna padta hai.
+- `multer` 1.x me known security issues hain, 2.x par upgrade karna chahiye.
+- Sab messages ek saath load hote hain, lambi chat slow hogi.
+- Android Chrome par PDF page ke andar preview nahi hota, Download use karna padta hai.
 - Cloudinary free account me PDF delivery band ho sakti hai (dashboard setting).
+- Cloudinary se purani file delete nahi hoti.
 - Media URL jiske paas ho wo file dekh sakta hai.
-- Password badalne ke baad purana access token expire hone tak chalta hai.
+- Login `sessionStorage` me hai, isliye nayi tab me dobara login karna padta hai.
 - Browser notification sirf tab aati hai jab app ka tab khula ho.
-- Purani notifications se exact message nahi khulta, sirf chat khulti hai.
-- Email verification nahi hai.
+- Email verification aur forgot password nahi hai.
+- Automated tests nahi hain.
+
+## Upgrade ke baad dhyan rakho
+
+- Sab users ko ek baar dobara login karna padega.
+- Purane messages par single tick dikhega jab tak saamne wala wo chat dobara nahi kholta.

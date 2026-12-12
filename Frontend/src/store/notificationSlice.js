@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   items: [],
   unread: {},
+  toast: null,
 };
 
 const notificationSlice = createSlice({
@@ -19,6 +20,10 @@ const notificationSlice = createSlice({
     addNotification: (state, { payload }) => {
       state.items = [payload, ...state.items].slice(0, 50);
       state.unread[payload.conversationId] = (state.unread[payload.conversationId] || 0) + 1;
+      state.toast = payload;
+    },
+    hideToast: (state) => {
+      state.toast = null;
     },
     markRead: (state, { payload }) => {
       state.items.forEach((item) => {
@@ -26,6 +31,7 @@ const notificationSlice = createSlice({
       });
       if (payload) delete state.unread[payload];
       else state.unread = {};
+      if (!payload || state.toast?.conversationId === payload) state.toast = null;
     },
     clearNotifications: () => initialState,
   },
@@ -34,5 +40,5 @@ const notificationSlice = createSlice({
 export const selectUnreadCount = (state) =>
   Object.values(state.notification.unread).reduce((total, count) => total + count, 0);
 
-export const { loadNotifications, addNotification, markRead, clearNotifications } = notificationSlice.actions;
+export const { loadNotifications, addNotification, hideToast, markRead, clearNotifications } = notificationSlice.actions;
 export default notificationSlice.reducer;

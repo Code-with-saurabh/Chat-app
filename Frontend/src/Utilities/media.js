@@ -32,14 +32,12 @@ export const formatSize = (bytes) =>
   bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export const downloadFile = async (url, name) => {
-  try {
-    const blob = await (await fetch(url)).blob();
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(link.href);
-  } catch {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Download failed");
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
 };

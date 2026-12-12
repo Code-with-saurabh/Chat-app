@@ -23,5 +23,6 @@ export const ENDPOINTS = {
   AUTH: {
     REFRESH_TOKEN: "/refresh-token",
     LOGOUT: "/logout",
+    LOGOUT_ALL: "/logout-all",
   },
 };

@@ -3,6 +3,7 @@ const config = require("../config/env");
 const ApiError = require("../Utilities/ApiError.js");
 const asyncHandler = require("../Utilities/AsyncHandler");
 const User = require("../models/userSchema.models.js");
+const { isRevoked } = require("../Utilities/sessions");
 
 const verifyJWT = asyncHandler(async (req, res, next) => {
     const authHeader = req.headers.authorization;
@@ -25,6 +26,10 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
 
     if (!user) {
         throw new ApiError(401, "User not found");
+    }
+
+    if (isRevoked(decoded, user)) {
+        throw new ApiError(401, "Session expired, please log in again");
     }
 
     req.user = user;

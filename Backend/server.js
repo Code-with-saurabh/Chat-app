@@ -4,7 +4,6 @@ const { Server } = require("socket.io");
 const config = require("./config/env");
 const { app } = require("./app");
 const connectDB = require("./Utilities/DatabaseConnection");
-const RefreshToken = require("./models/refreshTokenSchema.models.js");
 const { allowedOrigins } = require("./config/origins");
 
 const HOST = config.host;
@@ -20,19 +19,6 @@ const io = new Server(server, {
 
 require("./Sockets")(io);
 app.set("io", io);
-
-const cleanupExpiredTokens = async () => {
-    try {
-        const result = await RefreshToken.deleteMany({
-            expiresAt: { $lt: new Date() }
-        });
-        if (result.deletedCount > 0) {
-            console.log(`Cleaned up ${result.deletedCount} expired refresh tokens`);
-        }
-    } catch (error) {
-        console.error("Token cleanup error:", error);
-    }
-};
 
 const waitForDatabase = async (retries = 10, delayMs = 3000) => {
     for (let attempt = 1; attempt <= retries; attempt++) {
@@ -107,9 +93,6 @@ waitForDatabase()
         });
 
         keepAliveTimer = keepAlive();
-
-        cleanupExpiredTokens();
-        setInterval(cleanupExpiredTokens, 60 * 60 * 1000).unref();
     })
     .catch((err) => {
         console.error("Failed to connect to database:", err);

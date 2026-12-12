@@ -6,18 +6,6 @@
   background: var(--surface);
 }
 
-.auth-theme {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-}
-
-.auth-success {
-  margin: 0 0 14px;
-  color: var(--success);
-  font-size: 13px;
-}
-
 .auth-card {
   display: flex;
   flex-direction: column;
@@ -120,4 +108,16 @@
 
 .auth-switch a {
   color: var(--link);
+}
+
+.auth-theme {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+
+.auth-success {
+  margin: 0 0 14px;
+  color: var(--success);
+  font-size: 13px;
 }

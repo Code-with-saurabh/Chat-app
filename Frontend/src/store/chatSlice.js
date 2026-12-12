@@ -65,6 +65,14 @@ const chatSlice = createSlice({
       message.text = payload.text;
       message.isEdited = true;
     },
+    messagesSeen: (state, { payload }) => {
+      const { conversationId, userId } = payload;
+      if (state.activeChat?.conversationId !== conversationId) return;
+      state.messages.forEach((message) => {
+        if (message.sender === userId || message.seenBy?.includes(userId)) return;
+        message.seenBy = [...(message.seenBy || []), userId];
+      });
+    },
     highlightMessage: (state, { payload }) => {
       state.highlightId = payload;
     },
@@ -86,6 +94,7 @@ export const {
   removeMessage,
   messageDeleted,
   messageEdited,
+  messagesSeen,
   highlightMessage,
   setNotice,
   closeChat,

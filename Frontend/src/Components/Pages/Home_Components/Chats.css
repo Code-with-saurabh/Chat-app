@@ -12,7 +12,6 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
 }
 
 .Chats .userChat:hover {
@@ -42,11 +41,6 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.Chats .lastTime {
-  color: var(--muted);
-  font-size: 11px;
 }
 
 .Chats .lastMessage {
@@ -92,4 +86,9 @@
 
 .Chats .lastMessage.is-typing {
   color: var(--brand-strong);
+}
+
+.Chats .lastTime {
+  color: var(--muted);
+  font-size: 11px;
 }

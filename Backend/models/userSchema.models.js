@@ -1,7 +1,9 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const config = require("../config/env");
+const { ACCESS_TOKEN_TTL, REFRESH_TOKEN_DAYS } = require("../config/limits");
 
 const userSchema = new mongoose.Schema({
     Username: {
@@ -23,11 +25,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
-    isOnline: {
-        type: Boolean,
-        default: false,
-    },
     lastSeen: {
+        type: Date,
+    },
+    sessionsValidAfter: {
         type: Date,
     }
 }, { timestamps: true });
@@ -49,16 +50,16 @@ userSchema.methods.accessToken = async function () {
         username: this.Username,
         email: this.Email,
     };
-    return jwt.sign(payload, config.jwt.secret, { expiresIn: '7d' });
+    return jwt.sign(payload, config.jwt.secret, { expiresIn: ACCESS_TOKEN_TTL });
 };
 
-userSchema.methods.refershhToken = async function () {
+userSchema.methods.refreshToken = async function () {
     const payload = {
         id: this._id,
         username: this.Username,
         email: this.Email,
     };
-    return jwt.sign(payload, config.jwt.refreshSecret, { expiresIn: '30d' });
+    return jwt.sign(payload, config.jwt.refreshSecret, { expiresIn: `${REFRESH_TOKEN_DAYS}d`, jwtid: crypto.randomUUID() });
 };
 
 module.exports = mongoose.model("MainUser", userSchema);

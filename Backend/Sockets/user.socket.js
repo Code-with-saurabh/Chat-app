@@ -7,7 +7,6 @@ module.exports = (io, socket) => {
 
     socket.join(userId);
     socket.broadcast.emit("userOnline", { userId });
-    User.updateOne({ _id: userId }, { isOnline: true }).catch(console.error);
 
     const forwardTyping = (from, to) => {
         socket.on(from, ({ receiverId } = {}) => {
@@ -23,6 +22,6 @@ module.exports = (io, socket) => {
 
         const lastSeen = new Date();
         io.emit("userOffline", { userId, lastSeen });
-        await User.updateOne({ _id: userId }, { isOnline: false, lastSeen }).catch(console.error);
+        await User.updateOne({ _id: userId }, { lastSeen }).catch(console.error);
     });
 };

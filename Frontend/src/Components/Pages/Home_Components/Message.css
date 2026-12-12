@@ -2,12 +2,6 @@
 .Owner {
   display: flex;
   padding: 3px 8px;
-  transition: background 0.4s ease;
-}
-
-.Message.highlighted,
-.Owner.highlighted {
-  background: var(--chat-dot);
 }
 
 .Owner {
@@ -41,7 +35,7 @@
   padding: 8px 10px 6px;
   border-radius: 4px 10px 10px 10px;
   background: var(--bubble-in);
-  box-shadow: var(--shadow);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.09);
   font-size: 14px;
 }
 
@@ -60,6 +54,16 @@
 .msgMeta {
   display: inline-flex;
   gap: 6px;
+}
+
+.msgTicks {
+  display: inline-flex;
+  align-self: center;
+  color: var(--muted);
+}
+
+.msgTicks.is-seen {
+  color: var(--link);
 }
 
 .editedTag,
@@ -148,15 +152,6 @@
   font-size: 14px;
 }
 
-.mediaThumb {
-  position: relative;
-  display: block;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
 .msgMedia {
   display: block;
   width: 260px;
@@ -171,6 +166,30 @@ video.msgMedia {
   object-fit: contain;
 }
 
+.msgAudio {
+  width: 250px;
+  max-width: 100%;
+}
+
+.Message,
+.Owner {
+  transition: background 0.4s ease;
+}
+
+.Message.highlighted,
+.Owner.highlighted {
+  background: var(--chat-dot);
+}
+
+.mediaThumb {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
 .playBadge {
   position: absolute;
   inset: 0;
@@ -181,11 +200,6 @@ video.msgMedia {
   filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.7));
 }
 
-.msgAudio {
-  width: 250px;
-  max-width: 100%;
-}
-
 .msgFile {
   display: flex;
   align-items: center;
@@ -194,7 +208,8 @@ video.msgMedia {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--soft);
+  background: var(--surface);
+  color: var(--link);
   text-align: left;
   overflow-wrap: anywhere;
 }

@@ -3,8 +3,8 @@ const ApiResponse = require("../Utilities/ApiResponse");
 const asyncHandler = require("../Utilities/AsyncHandler");
 const User = require("../models/userSchema.models");
 const Conversation = require("../models/conversationSchema.models");
-const RefreshToken = require("../models/refreshTokenSchema.models");
 const { issueTokens } = require("../Utilities/tokens");
+const { revokeSessions } = require("../Utilities/sessions");
 const { storeFile, removeFile, removeStoredFile } = require("../Utilities/storage");
 const { toAccount, toPublicUser } = require("../Utilities/publicUser");
 const {
@@ -81,8 +81,8 @@ const getAllUsers = asyncHandler(async (req, res) => {
 });
 
 const validateProfileChange = async (user, { username, email, password, currentPassword }) => {
-    assertUsername(username);
-    assertEmail(email);
+    if (username !== user.Username) assertUsername(username);
+    if (email !== user.Email.toLowerCase()) assertEmail(email);
 
     if (password) {
         assertPassword(password);
@@ -123,18 +123,20 @@ const updateProfile = asyncHandler(async (req, res) => {
     user.Email = change.email;
     if (change.password) user.Password = change.password;
     if (req.file) user.ProfileImage = await storeFile(req.file, AVATAR_OPTIONS);
+    else if (req.body.removePhoto === "true") user.ProfileImage = null;
 
     await user.save();
 
-    if (req.file) await removeStoredFile(previousImage);
+    if (previousImage !== user.ProfileImage) await removeStoredFile(previousImage);
+
+    const io = req.app.get("io");
 
     let tokens = {};
     if (change.password) {
-        await RefreshToken.deleteMany({ user: user._id });
+        await revokeSessions(io, user);
         tokens = await issueTokens(user);
     }
 
-    const io = req.app.get("io");
     io.emit("userUpdated", toPublicUser(io, user));
 
     return res.status(200).json(

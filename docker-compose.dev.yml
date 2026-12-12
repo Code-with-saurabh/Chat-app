@@ -29,6 +29,8 @@ services:
       - MONGO_URI=mongodb://mongo:27017/chatapp
       - FRONTEND_URL=http://localhost:3000
       - CLIENT_URL=http://localhost:3000
+      - CHOKIDAR_USEPOLLING=true
+    init: true
     volumes:
       - ./Backend:/app
       - /app/node_modules
@@ -48,6 +50,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 20s
     restart: unless-stopped
 
 volumes:

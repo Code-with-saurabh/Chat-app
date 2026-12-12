@@ -7,4 +7,5 @@ module.exports = {
     USERNAME_PATTERN: /^[\w.\- ]{3,30}$/,
     EMAIL_PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     REFRESH_TOKEN_DAYS: 30,
+    ACCESS_TOKEN_TTL: "15m",
 };

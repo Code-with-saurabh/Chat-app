@@ -1,38 +1,54 @@
-# Naye features
+# Features
 
-## Pehle ye karo
-- Message ticks (sent, delivered, read). `seenBy` field model me hai, use nahi hota.
-- Purane messages thode-thode karke load karna (pagination).
-- Reply to a message (quote) aur forward.
-- Group chat. `isGroup`, `groupName` model me hai, UI aur API nahi hai.
-- Forgot password email se.
+## Ab app me hain
 
-## Chat
+- Bhejne se pehle image, video, audio aur PDF ka preview, caption ke saath
+- Image, video aur PDF usi page par viewer me khulte hain
+- Message limit 65,536 characters, counter ke saath
+- Message seen ticks
+- Notification list, in-app popup aur browser notification, click par message khulta hai
+- Light, Dark aur System theme
+- Naya user bina refresh ke sabko dikhta hai
+- Profile photo hatana
+- Sab devices se logout
+
+## Aage la sakte hain
+
+### Pehle ye karo
+
+- Purane messages thode-thode karke load karna (pagination)
+- Reply (quote) aur forward
+- Group chat (`isGroup`, `groupName` model me pehle se hai)
+- Forgot password email se
+
+### Chat
+
 - Emoji reactions
 - Voice message record karna
 - Pinned aur starred messages
-- "Delete for me" aur "Delete for everyone"
-- Link preview aur message me clickable links
+- "Delete for me"
+- Link preview aur clickable links
 - Sab chats me ek saath search
-- Chat ka media gallery (photos, documents)
+- Chat ka media gallery
 - Chat mute aur archive
 
-## User
+### User
+
 - About / status line
 - Block aur report user
 - Last seen aur online chhupane ka option
 - Profile photo crop karna
 
-## Security
-- Refresh token httpOnly cookie me rakhna (abhi sessionStorage me hai)
-- Access token 15 minute ka karna (abhi 7 din)
-- Do-step login (OTP)
-- "Sab devices se logout" button
-- Upload file ka asli type content se check karna aur virus scan
-- Media URL sirf chat members ko dena (signed URL)
+### Security
 
-## App
-- Mobile push notification (PWA + service worker)
+- Refresh token httpOnly cookie me rakhna
+- Do-step login (OTP)
+- Upload par virus scan
+- Media URL sirf chat members ko (signed URL)
+
+### App
+
+- PWA aur mobile push notification
 - Audio aur video call (WebRTC)
-- Server ek se zyada ho to Socket.IO Redis adapter
+- Socket.IO Redis adapter
 - Automated tests aur CI

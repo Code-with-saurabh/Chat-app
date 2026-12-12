@@ -4,6 +4,7 @@ import "./Media.css";
 import { downloadFile, mediaUrl } from "../../Utilities/media.js";
 import { dayLabel, formatTime } from "../../Utilities/format.js";
 import { BackIcon, CloseIcon, DownloadIcon, NextIcon } from "../common/Icons.jsx";
+import PdfFrame from "./PdfFrame.jsx";
 
 const ViewerContent = ({ message, src, name }) => {
   const [zoomed, setZoomed] = useState(false);
@@ -15,12 +16,13 @@ const ViewerContent = ({ message, src, name }) => {
   }
   if (message.messageType === "video") return <video className="previewMain" src={src} controls autoPlay />;
   if (message.messageType === "audio") return <audio src={src} controls autoPlay />;
-  return <iframe className="previewFrame" src={src} title={name} />;
+  return <PdfFrame src={src} name={name} />;
 };
 
 const MediaViewer = ({ items, activeId, onChange, onClose }) => {
   const index = items.findIndex((item) => item._id === activeId);
   const message = items[index];
+  const [failedId, setFailedId] = useState(null);
 
   const move = useCallback(
     (step) => {
@@ -55,7 +57,7 @@ const MediaViewer = ({ items, activeId, onChange, onClose }) => {
           {name}
           <small>{dayLabel(message.createdAt)}, {formatTime(message.createdAt)}</small>
         </span>
-        <button type="button" className="mediaButton" onClick={() => downloadFile(src, name)} aria-label="Download">
+        <button type="button" className="mediaButton" onClick={() => downloadFile(src, name).catch(() => setFailedId(message._id))} aria-label="Download">
           <DownloadIcon />
         </button>
       </header>
@@ -74,6 +76,7 @@ const MediaViewer = ({ items, activeId, onChange, onClose }) => {
         )}
       </div>
 
+      {failedId === message._id && <p className="mediaError" role="alert">Download failed. Please try again.</p>}
       {message.text && <p className="mediaCaption">{message.text}</p>}
     </div>,
     document.body

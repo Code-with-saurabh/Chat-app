@@ -7,8 +7,10 @@ import { previewText } from "../Utilities/media.js";
 import { requestNotificationPermission, showDesktopNotification } from "../Utilities/desktopNotification.js";
 import { setPresence, setTyping, setUsers, upsertUser } from "../store/usersSlice.js";
 import { addNotification, loadNotifications, selectUnreadCount } from "../store/notificationSlice.js";
-import { addMessage, messageDeleted, messageEdited, messagesLoaded } from "../store/chatSlice.js";
+import { addMessage, messageDeleted, messageEdited, messagesLoaded, messagesSeen } from "../store/chatSlice.js";
 import { markConversationRead, useOpenChat } from "./useOpenChat.js";
+
+const RECONNECT_DELAY = 2000;
 
 export const useRealtime = () => {
   const dispatch = useDispatch();
@@ -22,7 +24,7 @@ export const useRealtime = () => {
 
   useEffect(() => {
     let refreshTimer = null;
-    let retriedAuth = false;
+    let reconnectTimer = null;
     let hasConnected = false;
 
     const loadUsers = () =>
@@ -52,9 +54,21 @@ export const useRealtime = () => {
 
     const openConversationId = () => store.getState().chat.activeChat?.conversationId;
 
+    const reconnect = () => {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(() => {
+        api.get(ENDPOINTS.USERS.ME).then(() => socket.connect()).catch(reconnect);
+      }, RECONNECT_DELAY);
+    };
+
+    const isReading = (conversationId) =>
+      openConversationId() === conversationId &&
+      window.location.pathname === "/" &&
+      !document.hidden &&
+      document.hasFocus();
+
     const handlers = {
       connect: () => {
-        retriedAuth = false;
         if (hasConnected) {
           loadUsers();
           loadAllNotifications();
@@ -62,10 +76,11 @@ export const useRealtime = () => {
         }
         hasConnected = true;
       },
+      disconnect: (reason) => {
+        if (reason === "io server disconnect") reconnect();
+      },
       connect_error: () => {
-        if (retriedAuth) return;
-        retriedAuth = true;
-        api.get(ENDPOINTS.USERS.ME).then(() => socket.connect()).catch(() => {});
+        if (!socket.active) reconnect();
       },
       userJoined: (user) => dispatch(upsertUser(user)),
       userUpdated: (user) => {
@@ -82,10 +97,9 @@ export const useRealtime = () => {
       },
       messageEdited: (payload) => dispatch(messageEdited(payload)),
       messageDeleted: ({ messageId }) => dispatch(messageDeleted(messageId)),
+      messagesSeen: (payload) => dispatch(messagesSeen(payload)),
       newNotification: (notification) => {
-        const isOpen = openConversationId() === notification.conversationId;
-
-        if (isOpen && !document.hidden) {
+        if (isReading(notification.conversationId)) {
           markConversationRead(dispatch, notification.conversationId);
           return;
         }
@@ -102,7 +116,7 @@ export const useRealtime = () => {
 
     const handleVisibility = () => {
       const conversationId = openConversationId();
-      if (!document.hidden && store.getState().notification.unread[conversationId]) {
+      if (isReading(conversationId) && store.getState().notification.unread[conversationId]) {
         markConversationRead(dispatch, conversationId);
       }
     };
@@ -114,6 +128,7 @@ export const useRealtime = () => {
 
     Object.entries(handlers).forEach(([event, handler]) => socket.on(event, handler));
     document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", handleVisibility);
     const unsubscribe = store.subscribe(updateTitle);
 
     requestNotificationPermission();
@@ -124,8 +139,10 @@ export const useRealtime = () => {
     return () => {
       Object.entries(handlers).forEach(([event, handler]) => socket.off(event, handler));
       document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", handleVisibility);
       unsubscribe();
       clearTimeout(refreshTimer);
+      clearTimeout(reconnectTimer);
       socket.disconnect();
       document.title = "Chat";
     };

@@ -4,5 +4,5 @@ npm-debug.log
 .env.*
 .git
 Dockerfile
-uploads/*
-!uploads/default-avatar-profile-icon.jpg
+uploads
+*.log

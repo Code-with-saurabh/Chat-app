@@ -1,26 +1,14 @@
-import React, { useId } from "react";
+import React from "react";
 
-const Logo = ({ size = 36 }) => {
-  const gradientId = useId();
-
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#ec4899" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M24 3 42 13.500v21L24 45 13 38.600 4 43l3.500-10.500L6 13.500Z"
-        fill={`url(#${gradientId})`}
-        stroke={`url(#${gradientId})`}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path d="M26.500 11 15 26h8l-2 11 12-16h-8.500Z" fill="#fff" />
-    </svg>
-  );
-};
+const Logo = ({ size = 36 }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="14" fill="#161616" />
+    <path d="M10 14a5 5 0 0 1 5-5h13a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-9l-7 6v-6.600a5 5 0 0 1-2-4Z" fill="#ff7a45" />
+    <path d="M22 22h12a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4.600V42l-6.500-5H22a5 5 0 0 1-5-5v-5a5 5 0 0 1 5-5Z" fill="#fff" stroke="#161616" strokeWidth="2" />
+    <circle cx="23" cy="29.500" r="2" fill="#161616" />
+    <circle cx="28.500" cy="29.500" r="2" fill="#161616" />
+    <circle cx="34" cy="29.500" r="2" fill="#161616" />
+  </svg>
+);
 
 export default Logo;

@@ -14,25 +14,19 @@
 .input .composer {
   flex: 1;
   min-width: 0;
-  max-height: 130px;
-  padding: 8px 0;
   border: 0;
   outline: 0;
-  resize: none;
   background: transparent;
   font-size: 14px;
-  line-height: 1.4;
 }
 
 .input:focus-within {
-  border-color: var(--brand);
+  border-color: var(--muted);
 }
 
-.input .sendBtn {
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
-  border-radius: 50%;
+.input .btn-primary {
+  min-height: 36px;
+  padding: 0 16px;
 }
 
 @media (max-width: 480px) {
@@ -46,6 +40,23 @@
     height: 32px;
   }
 
+  .input .btn-primary {
+    padding: 0 12px;
+  }
+}
+
+.input .composer {
+  max-height: 130px;
+  padding: 8px 0;
+  resize: none;
+  line-height: 1.4;
+}
+
+.input .sendBtn {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .composerArea {
@@ -89,4 +100,15 @@
 
 .emojiPicker button:hover {
   background: var(--soft);
+}
+
+.chatNotice {
+  align-self: center;
+  margin: 0 10px 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--danger);
+  font-size: 12px;
 }

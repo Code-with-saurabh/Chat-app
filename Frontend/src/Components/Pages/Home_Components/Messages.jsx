@@ -39,7 +39,7 @@ function Messages({ onOpenMedia }) {
   const scrollToBottom = () => virtualizer.scrollToIndex(messages.length - 1, { align: "end" });
 
   useEffect(() => {
-    if (!lastId) return undefined;
+    if (!lastId || highlightId) return undefined;
     scrollToBottom();
     const frame = requestAnimationFrame(scrollToBottom);
     return () => cancelAnimationFrame(frame);
