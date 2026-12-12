@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "../../../Utilities/axios.js";
 import { ENDPOINTS } from "../../../constants/api.js";
-import "./Singin.css";
+import "../auth.css";
+import { BrandIcon, CameraIcon, LockIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
 
 function Singin() {
 	const navigate = useNavigate();
@@ -51,40 +52,61 @@ function Singin() {
 	};
 
 	return (
-		<div className="Singin formcontainer">
-			<div className="Singin formWrapper">
-				<span className="logoup">Logo</span>
-				<span className="logoups">Sign Up</span>
+		<div className="auth">
+			<div className="auth-card">
+				<span className="brand-mark auth-mark">
+					<BrandIcon size={28} />
+				</span>
+				<h1>Join <em>Chat</em></h1>
+				<p className="auth-sub">Create your account</p>
 
 				<form onSubmit={handleForm}>
-					<input name="username" type="text" placeholder="Username" required />
-					<input name="email" type="email" placeholder="Email" required />
-					<input name="password" type="password" placeholder="Password" required />
+					<label className="field">
+						<span>Username</span>
+						<span className="field-box">
+							<UserIcon size={16} />
+							<input name="username" type="text" placeholder="Username" required />
+						</span>
+					</label>
+					<label className="field">
+						<span>Email</span>
+						<span className="field-box">
+							<MailIcon size={16} />
+							<input name="email" type="email" placeholder="Email" required />
+						</span>
+					</label>
+					<label className="field">
+						<span>Password</span>
+						<span className="field-box">
+							<LockIcon size={16} />
+							<input name="password" type="password" placeholder="Password" required />
+						</span>
+					</label>
 
 					<input
-						style={{ display: "none" }}
+						className="auth-file"
 						name="file"
 						type="file"
 						id="file"
 						accept="image/*"
 					/>
-
-					<label htmlFor="file">
-						<span>Add an Avatar</span>
+					<label htmlFor="file" className="btn-ghost">
+						<CameraIcon size={16} />
+						Add an Avatar
 					</label>
 
-					<button type="submit" disabled={loading}>
+					<button type="submit" className="btn-primary" disabled={loading}>
 						{loading ? "Registering..." : "Sign Up"}
 					</button>
 				</form>
 
 				{formErr && (
-					<p style={{ color: "red", fontSize: "14px", margin: "8px 0" }}>
+					<p className="auth-error" role="alert">
 						{formErr}
 					</p>
 				)}
 
-				<p>
+				<p className="auth-switch">
 					Already have an account? <Link to="/login">Login</Link>
 				</p>
 			</div>

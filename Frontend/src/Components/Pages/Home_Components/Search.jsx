@@ -6,6 +6,7 @@ import { setSecondUser } from '../../../store/secondUserSlice.js';
 import { setActiveConversation, setLoadingMessages, setMessages } from '../../../store/chatSlice.js';
 import { ENDPOINTS } from '../../../constants/api.js';
 import Avatar from '../../common/Avatar.jsx';
+import { SearchIcon } from '../../common/Icons.jsx';
 
 function Search() {
 	const dispatch = useDispatch();
@@ -95,7 +96,13 @@ function Search() {
 				throw new Error("Conversation not found");
 			}
 
-			dispatch(setActiveConversation(conversation));
+			dispatch(setActiveConversation({
+				...conversation,
+				username: selectedUser.username,
+				profileImage: selectedUser.profileImage,
+				online: selectedUser.isOnline,
+				lastSeen: selectedUser.lastSeen,
+			}));
 
 			dispatch(
 				setSecondUser({
@@ -123,10 +130,13 @@ function Search() {
 	return (
 		<div className="Search">
 			<div className="Serachfor">
+				<SearchIcon size={15} />
 				<input
 					ref={inputRef}
 					type="text"
-					placeholder="find user"
+					placeholder="Find user"
+					aria-label="Find user"
+					value={username}
 					onKeyDown={handleKey}
 					onChange={handleChange}
 				/>

@@ -1,93 +1,61 @@
 .input {
-	height: 50px;
-	background-color: white;
-	padding: 10px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.input input {
-	width: 100%;
-	border: none;
-	outline: none;
-	font-size: 18px;
-	color: #2f2d52;
+.input .composer {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
 }
 
-.input .send {
-	display: flex;
-	align-items: center;
-	gap: 10px;
+.input:focus-within {
+  border-color: #cfcfcf;
 }
 
-.input .send svg {
-	height: 24px;
-	cursor: pointer;
-}
-
-.input .send button {
-	border: none;
-	padding: 10px 15px;
-	color: white;
-	background-color: #8dcff1;
-	border-radius: 2px;
-	cursor: pointer;
-
-}
-
-/* ---------- Responsive additions (no color/value changes above) ---------- */
-
-@media (max-width: 768px) {
-	.input {
-		height: 46px;
-		padding: 8px;
-		gap: 8px;
-	}
-
-	.input input {
-		font-size: 15px;
-	}
-
-	.input .send {
-		gap: 6px;
-	}
-
-	.input .send svg {
-		height: 20px;
-	}
-
-	.input .send button {
-		padding: 8px 10px;
-		font-size: 13px;
-	}
+.input .btn-primary {
+  min-height: 36px;
+  padding: 0 16px;
 }
 
 @media (max-width: 480px) {
-	.input {
-		height: 44px;
-		padding: 6px 8px;
-	}
+  .input {
+    gap: 6px;
+    margin: 0 6px 6px;
+  }
 
-	.input input {
-		font-size: 14px;
-	}
+  .input .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
 
-	.input .send {
-		gap: 4px;
-	}
+  .input .btn-primary {
+    padding: 0 12px;
+  }
+}
 
-	.input .send svg {
-		height: 18px;
-	}
+.uploadStatus {
+  align-self: center;
+  margin: 0 10px 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 12px;
+}
 
-	.input .send button {
-		padding: 6px 8px;
-		font-size: 12px;
-	}
-
-	.input .send button span {
-		display: none;
-		/* agar button me icon+text dono hain, chhoti screen pe sirf icon dikhega */
-	}
+.uploadStatus.is-error {
+  color: var(--danger);
 }

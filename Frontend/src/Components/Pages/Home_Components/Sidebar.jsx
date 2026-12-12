@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import "./Sidebar.css";
-import Navbar from "./Navbar.jsx";
 import Search from "./Search.jsx";
 import Chats from "./Chats.jsx";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -8,10 +7,12 @@ import axios from "../../../Utilities/axios.js";
 import { useSelector } from "react-redux";
 import { ENDPOINTS } from "../../../constants/api.js";
 import { socket } from "../../../socket.js";
+import { previewText } from "../../../Utilities/media.js";
 
 function Sidebar() {
   const parentRef = useRef(null);
   const [users, setUsers] = useState([]);
+  const [typingIds, setTypingIds] = useState([]);
   const refreshTimeoutRef = useRef(null);
 
   const conversationUnread = useSelector(
@@ -48,16 +49,29 @@ function Sidebar() {
     };
 
     const handleUserOffline = ({ userId, lastSeen }) => {
+      setTypingIds((prev) => prev.filter((id) => id !== userId));
       setUsers(prev => prev.map(u =>
         u.id === userId ? { ...u, isOnline: false, lastSeen } : u
       ));
     };
 
+    const handleTyping = ({ senderId }) => {
+      setTypingIds((prev) => (prev.includes(senderId) ? prev : [...prev, senderId]));
+    };
+
+    const handleStopTyping = ({ senderId }) => {
+      setTypingIds((prev) => prev.filter((id) => id !== senderId));
+    };
+
+    socket.on("userTyping", handleTyping);
+    socket.on("userStopTyping", handleStopTyping);
     socket.on("receiveMessage", handleMessage);
     socket.on("userOnline", handleUserOnline);
     socket.on("userOffline", handleUserOffline);
 
     return () => {
+      socket.off("userTyping", handleTyping);
+      socket.off("userStopTyping", handleStopTyping);
       socket.off("receiveMessage", handleMessage);
       socket.off("userOnline", handleUserOnline);
       socket.off("userOffline", handleUserOffline);
@@ -80,10 +94,9 @@ function Sidebar() {
 
   return (
     <div className="Sidebar">
-      <Navbar />
       <Search />
 
-      <div ref={parentRef} style={{ overflowY: "auto", flex: 1 }}>
+      <div ref={parentRef} className="chatList">
         <div
           style={{
             height: `${rowVirtualizer.getTotalSize()}px`,
@@ -111,7 +124,8 @@ function Sidebar() {
                   username={user.username}
                   img={user.profileImage}
                   userId={user.id}
-                  message={user.lastMessage?.text}
+                  message={previewText(user.lastMessage)}
+                  typing={typingIds.includes(user.id)}
                   unreadCount={conversationUnread[user.conversationId] || 0}
                   online={user.isOnline}
                   lastSeen={user.lastSeen}

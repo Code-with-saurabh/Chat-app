@@ -7,12 +7,6 @@ export default function SidebarSkeleton() {
   return (
     <div className="Sidebar sidebarSkeleton">
       
-      {/* Navbar */}
-      <div className="navSkeleton">
-        <Skeleton className="logoSk" />
-        <Skeleton className="profileSk" />
-      </div>
-
       {/* Search */}
       <div className="searchWrapperSk">
         <Skeleton className="searchSk" />

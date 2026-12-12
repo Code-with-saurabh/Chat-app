@@ -22,8 +22,25 @@ const notificationSlice = createSlice({
         (state.conversationUnread[convId] || 0) + 1;
     },
 
+    loadUnread: (state, action) => {
+      const { notifications, unreadCount } = action.payload;
+      state.unreadCount = unreadCount;
+      state.conversationUnread = {};
+      notifications
+        .filter((n) => !n.isRead && n.conversationId)
+        .forEach((n) => {
+          state.conversationUnread[n.conversationId] =
+            (state.conversationUnread[n.conversationId] || 0) + 1;
+        });
+    },
+
     markConversationRead: (state, action) => {
       const convId = action.payload;
+      if (convId === "all") {
+        state.unreadCount = 0;
+        state.conversationUnread = {};
+        return;
+      }
 
       const unreadForThisConv =
         state.conversationUnread[convId] || 0;
@@ -42,6 +59,7 @@ const notificationSlice = createSlice({
 
 export const {
   addNotification,
+  loadUnread,
   markConversationRead,
   clearNotifications
 } = notificationSlice.actions;

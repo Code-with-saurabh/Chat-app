@@ -6,6 +6,8 @@ import { addUser } from "../../../store/userSlice.js";
 import { useDispatch } from "react-redux";
 import { ENDPOINTS } from "../../../constants/api.js";
 import Avatar from "../../common/Avatar.jsx";
+import Navbar from "../../Pages/Home_Components/Navbar.jsx";
+import { BackIcon, CameraIcon, LockIcon, MailIcon, UserIcon } from "../../common/Icons.jsx";
 
 const UpdateProfile = () => {
     const navigate = useNavigate();
@@ -106,184 +108,123 @@ const UpdateProfile = () => {
 
     if (fetchLoading) {
         return (
-            <div className="UP-profile-page">
-                <div className="UP-profile-loading">
-                    Loading your profile...
-                </div>
+            <div className="UP-page">
+                <Navbar />
+                <main className="panel">
+                    <p className="UP-loading">Loading your profile...</p>
+                </main>
             </div>
         );
     }
 
     return (
-        <div className="UP-profile-page UP-uvp">
-            <div className="UP-profile-card">
+        <div className="UP-page">
+            <Navbar />
 
-                <button
-                    type="button"
-                    className="UP-back-btn"
-                    onClick={() => navigate(-1)}
-                    aria-label="Go back"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
+            <main className="panel">
+                <header className="panel-header">
+                    <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => navigate(-1)}
+                        aria-label="Go back"
                     >
-                        <path
-                            d="M15 18l-6-6 6-6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                </button>
+                        <BackIcon />
+                    </button>
 
-                <aside className="UP-profile-side">
-                    <div className="UP-side-dots" />
-                    <div className="UP-side-glow" />
+                    <h1>Update profile</h1>
+                    <span className="spacer" />
 
-                    <span className="UP-side-eyebrow">
-                        Logo
-                    </span>
-
-                    <div className="UP-avatar-wrap">
-                        <Avatar
-                            src={profileImage}
-                            alt={username}
-                            className="UP-avatar-img"
-                            size={100}
-                        />
-
-                        <label
-                            htmlFor="file"
-                            className="UP-avatar-edit"
-                            title="Change profile picture"
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M4 8h3l2-2h6l2 2h3v11H4z" />
-                                <circle cx="12" cy="13.5" r="3.2" />
-                            </svg>
-                        </label>
-
-                        <input
-                            id="file"
-                            type="file"
-                            accept="image/*"
-                            style={{ display: "none" }}
-                            onChange={(e) => setFile(e.target.files[0])}
-                        />
-                    </div>
-
-                    <h2 className="UP-side-username">
-                        {username || "Your name"}
-                    </h2>
-
-                    <p className="UP-side-email">
-                        {email || "your@email.com"}
-                    </p>
-
-                    {file && (
-                        <p className="UP-side-hint">
-                            New photo selected -- save to apply
-                        </p>
-                    )}
-                </aside>
-
-                <section className="UP-profile-form-panel">
-
-                    <div className="UP-form-header">
-                        <span className="UP-form-eyebrow">
-                            Account
-                        </span>
-
-                        <h1>Update profile</h1>
-
-                        <p>
-                            Your changes apply across your account right away.
-                        </p>
-                    </div>
-
-                    <div className="UP-form-divider" />
-
-                    <form
-                        onSubmit={handleSubmit}
-                        className="UP-profile-form"
+                    <button
+                        type="submit"
+                        form="UP-form"
+                        className="btn-primary"
+                        disabled={loading}
                     >
+                        {loading ? "Saving..." : "Save changes"}
+                    </button>
+                </header>
 
-                        <div className="UP-field">
-                            <label htmlFor="username">
-                                Username
-                            </label>
+                <div className="UP-body">
+                    <form id="UP-form" onSubmit={handleSubmit} className="UP-form">
+                        <h2>My Profile</h2>
+                        <p className="UP-intro">Your changes apply across your account right away.</p>
 
-                            <input
-                                id="username"
-                                type="text"
-                                name="username"
-                                placeholder="Username"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                required
-                            />
+                        <div className="UP-row">
+                            <span className="UP-label">Avatar</span>
+                            <div>
+                                <div className="UP-avatar-wrap">
+                                    <Avatar src={profileImage} alt={username} size={96} />
+                                    <label htmlFor="file" className="icon-btn UP-avatar-edit" title="Change profile picture">
+                                        <CameraIcon size={15} />
+                                    </label>
+                                    <input
+                                        id="file"
+                                        type="file"
+                                        accept="image/*"
+                                        className="UP-file"
+                                        onChange={(e) => setFile(e.target.files[0])}
+                                    />
+                                </div>
+                                {file && <p className="UP-hint">New photo selected -- save to apply</p>}
+                            </div>
                         </div>
 
-                        <div className="UP-field">
-                            <label htmlFor="email">
-                                Email
-                            </label>
-
-                            <input
-                                id="email"
-                                type="email"
-                                name="email"
-                                placeholder="Email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
+                        <div className="UP-row">
+                            <label htmlFor="username" className="UP-label">Username</label>
+                            <span className="UP-input">
+                                <UserIcon size={16} />
+                                <input
+                                    id="username"
+                                    type="text"
+                                    name="username"
+                                    placeholder="Username"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    required
+                                />
+                            </span>
                         </div>
 
+                        <div className="UP-row">
+                            <label htmlFor="email" className="UP-label">Email</label>
+                            <span className="UP-input">
+                                <MailIcon size={16} />
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    placeholder="Email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                />
+                            </span>
+                        </div>
 
-                        <div className="UP-field">
-                            <label htmlFor="password">
-                                New password
-                            </label>
-
-                            <input
-                                id="password"
-                                type="password"
-                                name="password"
-                                placeholder="Leave blank to keep current password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
+                        <div className="UP-row">
+                            <label htmlFor="password" className="UP-label">New password</label>
+                            <span className="UP-input">
+                                <LockIcon size={16} />
+                                <input
+                                    id="password"
+                                    type="password"
+                                    name="password"
+                                    placeholder="Leave blank to keep current"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                            </span>
                         </div>
 
                         {formErr && (
-                            <p className="UP-form-error">
+                            <p className="UP-error" role="alert">
                                 {formErr}
                             </p>
                         )}
-
-                        <button
-                            type="submit"
-                            className="UP-submit-btn"
-                            disabled={loading}
-                        >
-                            {loading ? "Saving..." : "Save changes"}
-                        </button>
-
                     </form>
-                </section>
-            </div>
+                </div>
+            </main>
         </div>
     );
 };

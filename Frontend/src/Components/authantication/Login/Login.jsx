@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import "./Login.css";
+import "../auth.css";
+import { BrandIcon, LockIcon, UserIcon } from "../../common/Icons.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import axios from '../../../Utilities/axios.js';
 import { useDispatch } from "react-redux";
@@ -63,40 +64,42 @@ function Login() {
 	};
 
 	return (
-		<div className="Login formcontainer">
-			<div className="Login formWrapper">
-				<span className="logoup">Logo</span>
-				<span className="logoups">Login</span>
+		<div className="auth">
+			<div className="auth-card">
+				<span className="brand-mark auth-mark">
+					<BrandIcon size={28} />
+				</span>
+				<h1>Welcome back to <em>Chat</em></h1>
+				<p className="auth-sub">Sign in to your account</p>
 
 				<form onSubmit={handleSubmit}>
-					<input
-						name="username"
-						type="text"
-						placeholder="Username"
-						required
-					/>
-					<input
-						name="password"
-						type="password"
-						placeholder="Password"
-						required
-					/>
+					<label className="field">
+						<span>Username</span>
+						<span className="field-box">
+							<UserIcon size={16} />
+							<input name="username" type="text" placeholder="Username" required />
+						</span>
+					</label>
+					<label className="field">
+						<span>Password</span>
+						<span className="field-box">
+							<LockIcon size={16} />
+							<input name="password" type="password" placeholder="Enter your password" required />
+						</span>
+					</label>
 
-					<button type="submit" disabled={loading}>
+					<button type="submit" className="btn-primary" disabled={loading}>
 						{loading ? "Logging in..." : "Login"}
 					</button>
 				</form>
 
 				{formErr && (
-					<p
-						className="error-message"
-						style={{ color: "red", fontSize: "14px", margin: "8px 0" }}
-					>
+					<p className="auth-error" role="alert">
 						{formErr}
 					</p>
 				)}
 
-				<p>
+				<p className="auth-switch">
 					Don't have an account? <Link to="/signup">Sign Up</Link>
 				</p>
 			</div>

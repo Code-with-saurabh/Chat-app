@@ -1,139 +1,86 @@
 .Chats {
-	border-bottom: 1px solid #2d4752;
-}
-
-.Chats .Serachfor {
-	padding: 10px;
-}
-
-.Chats .Serachfor input {
-	background-color: transparent;
-	border: none;
-	color: white;
-	outline: none;
-}
-
-.Chats .Serachfor input::placeholder {
-	color: #859dc2;
+  border-bottom: 1px dashed var(--line);
 }
 
 .Chats .userChat {
-	padding: 10px;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	color: white;
-	cursor: pointer;
-
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
 }
 
 .Chats .userChat:hover {
-	background-color: #2d4752;
+  background: #fafafa;
 }
 
-.Chats .userChat img {
-	width: 50px;
-	height: 50px;
-	border-radius: 50px;
-	object-fit: cover;
+.Chats .userChat.active {
+  background: var(--soft);
 }
 
-.Chats .userChat .userInfo {}
-
-.Chats .userChat .userInfo span {
-	font-size: 18px;
-	font-weight: bold;
+.Chats .userChat.disabled {
+  opacity: 0.6;
 }
 
-.Chats .userChat .userInfo p {
-	font-size: 14px;
-	color: #859dc2;
+.Chats .userInfo {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
 }
 
-.userChat {
-	position: relative;
+.Chats .userInfo > span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Chats .lastMessage {
+  margin: 3px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chatBadge {
-	position: absolute;
-	right: 10px;
-	top: 20px;
-	background: #25d366;
-	color: white;
-	min-width: 18px;
-	height: 18px;
-	border-radius: 50%;
-	font-size: 12px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--brand-strong);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-/* ---------- Responsive additions (no color/value changes above) ---------- */
-
-@media (max-width: 768px) {
-	.Chats .Serachfor {
-		padding: 8px;
-	}
-
-	.Chats .Serachfor input {
-		width: 100%;
-		font-size: 14px;
-	}
-
-	.Chats .userChat {
-		padding: 8px;
-		gap: 8px;
-	}
-
-	.Chats .userChat img {
-		width: 42px;
-		height: 42px;
-	}
-
-	.Chats .userChat .userInfo span {
-		font-size: 15px;
-	}
-
-	.Chats .userChat .userInfo p {
-		font-size: 12px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		max-width: 180px;
-	}
-
-	.chatBadge {
-		right: 8px;
-		top: 16px;
-	}
+.avatarWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
-@media (max-width: 480px) {
-	.Chats .userChat {
-		padding: 8px 6px;
-		gap: 6px;
-	}
+.onlineDot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--brand);
+}
 
-	.Chats .userChat img {
-		width: 36px;
-		height: 36px;
-	}
-
-	.Chats .userChat .userInfo span {
-		font-size: 14px;
-	}
-
-	.Chats .userChat .userInfo p {
-		font-size: 11px;
-		max-width: 130px;
-	}
-
-	.chatBadge {
-		min-width: 16px;
-		height: 16px;
-		font-size: 10px;
-		right: 6px;
-		top: 14px;
-	}
+.Chats .lastMessage.is-typing {
+  color: var(--brand-strong);
 }

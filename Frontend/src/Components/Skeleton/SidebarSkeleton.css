@@ -1,49 +1,39 @@
-.navSkeleton {
-    display: flex;
-    justify-content: space-between;
-    padding: 15px;
-}
-
-.logoSk {
-    width: 80px;
-    height: 20px;
-}
-
-.profileSk {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+.searchWrapperSk {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
 }
 
 .searchSk {
-    width: 90%;
-    height: 35px;
-    margin: 10px;
+  height: 38px;
+  border-radius: 999px;
 }
 
 .chatUserSk {
-    display: flex;
-    gap: 12px;
-    padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px dashed var(--line);
 }
 
 .avatarSk {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 30%;
 }
 
 .textSk {
-    flex: 1;
+  flex: 1;
 }
 
 .nameSk {
-    height: 14px;
-    width: 60%;
-    margin-bottom: 8px;
+  width: 60%;
+  height: 13px;
+  margin-bottom: 8px;
 }
 
 .msgSk {
-    height: 12px;
-    width: 40%;
+  width: 40%;
+  height: 11px;
 }

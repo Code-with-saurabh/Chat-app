@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
 import './Message.css';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { deleteMessage, editMessage } from '../../../store/chatSlice.js';
 import { socket } from '../../../socket.js';
-import Avatar from '../../common/Avatar.jsx';
+import { MoreIcon } from '../../common/Icons.jsx';
+import { mediaUrl } from '../../../Utilities/media.js';
 
-function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, messageId }) {
-  const profileImage = sessionStorage.getItem("profileImage");
-  const userData = useSelector(
-    (state) => state.secondUser || {}
-  );
+function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, messageId, media, messageType }) {
   const dispatch = useDispatch();
   const [showMenu, setShowMenu] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -55,19 +52,42 @@ function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, m
     }
   };
 
-  const avatarSrc = isOwner ? profileImage : userData.profileImage;
-  const avatarName = isOwner
-    ? sessionStorage.getItem("Username")
-    : userData.username;
+  const time = (
+    <span className="timestamp">{timestamp ? formatTimestamp(timestamp) : ""}</span>
+  );
+
+  const src = mediaUrl(media);
+
+  const renderContent = () => {
+    if (!src) return <p>{message}</p>;
+    if (messageType === "image") {
+      return (
+        <a href={src} target="_blank" rel="noreferrer">
+          <img className="msgMedia" src={src} alt="Shared attachment" loading="lazy" />
+        </a>
+      );
+    }
+    if (messageType === "video") {
+      return <video className="msgMedia" src={src} controls preload="metadata" />;
+    }
+    if (messageType === "audio") {
+      return <audio className="msgAudio" src={src} controls preload="metadata" />;
+    }
+    return (
+      <a className="msgFile" href={src} target="_blank" rel="noreferrer">
+        📄 Document
+      </a>
+    );
+  };
 
   return (
     <div className={isOwner ? "Owner" : "Message"}>
       <div className="messageRow">
-        <Avatar src={avatarSrc} alt={avatarName} size={36} />
         <div className="messageContenet">
           {isDeleted ? (
             <div className="msgBubble deletedBubble">
               <p className="deletedMsg">{message}</p>
+              {time}
             </div>
           ) : isEditing ? (
             <div className="editInput">
@@ -82,16 +102,23 @@ function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, m
             </div>
           ) : (
             <div className="msgBubble">
-              <p>{message}</p>
-              {isEdited && <span className="editedTag">edited</span>}
+              {renderContent()}
+              <span className="msgMeta">
+                {isEdited && <span className="editedTag">edited</span>}
+                {time}
+              </span>
             </div>
           )}
           {isOwner && !isDeleted && (
             <div className="msgActions">
-              <button className="msgMenuBtn" onClick={() => setShowMenu(!showMenu)}>⋮</button>
+              <button type="button" className="msgMenuBtn" aria-label="Message options" onClick={() => setShowMenu(!showMenu)}>
+                <MoreIcon size={15} />
+              </button>
               {showMenu && (
                 <div className="msgMenu">
-                  <button onClick={() => { setIsEditing(true); setShowMenu(false); }}>Edit</button>
+                  {!media && (
+                    <button onClick={() => { setIsEditing(true); setShowMenu(false); }}>Edit</button>
+                  )}
                   <button onClick={handleDelete}>Delete</button>
                 </div>
               )}
@@ -99,9 +126,6 @@ function Message({ message, senderId, isOwner, timestamp, isDeleted, isEdited, m
           )}
         </div>
       </div>
-      <span className="timestamp">
-        {timestamp ? formatTimestamp(timestamp) : ""}
-      </span>
     </div>
   );
 }

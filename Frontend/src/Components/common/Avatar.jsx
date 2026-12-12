@@ -7,9 +7,10 @@ const getInitials = (name) => {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
+// Soft background + readable text, picked from the user's name.
 const colors = [
-  "#E17076", "#7BC862", "#E5CA77", "#65AADD",
-  "#A695E7", "#EE7AE9", "#6EC9CB", "#FAA774",
+  ["#fde8ec", "#8a2338"], ["#e3f6dc", "#2b6a1c"], ["#fdf1cf", "#7a5a00"], ["#e1f0fd", "#14568a"],
+  ["#ece7fd", "#463093"], ["#fbe4f8", "#82226f"], ["#dcf4f4", "#14666a"], ["#ffe9d9", "#8a4210"],
 ];
 
 const getColor = (name) => {
@@ -26,20 +27,21 @@ const Avatar = ({ src, alt, size = 40, style = {}, className = "" }) => {
   const name = alt || "";
   const shouldShow = !src || imgError;
   const initials = getInitials(name);
-  const bgColor = getColor(name);
+  const [bgColor, textColor] = getColor(name);
 
   if (shouldShow) {
     return (
       <div
+        className={className}
         style={{
           width: size,
           height: size,
-          borderRadius: "50%",
+          borderRadius: "30%",
           backgroundColor: bgColor,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "#fff",
+          color: textColor,
           fontWeight: 600,
           fontSize: size * 0.4,
           flexShrink: 0,
@@ -58,7 +60,7 @@ const Avatar = ({ src, alt, size = 40, style = {}, className = "" }) => {
       alt={name}
       className={className}
       onError={() => setImgError(true)}
-      style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0, ...style }}
+      style={{ width: size, height: size, borderRadius: "30%", objectFit: "cover", flexShrink: 0, ...style }}
       loading="lazy"
     />
   );

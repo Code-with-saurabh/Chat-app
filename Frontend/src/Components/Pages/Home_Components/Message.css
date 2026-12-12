@@ -1,250 +1,167 @@
-/* Receiver - LEFT aligned */
-.Message {
-	background-color: transparent;
-	padding: 4px 10px;
-	margin-bottom: 4px;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-}
-
-.Message .messageRow {
-	display: flex;
-	align-items: flex-end;
-	gap: 8px;
-}
-
-.Message .messageContenet {
-	display: flex;
-	align-items: flex-end;
-	gap: 4px;
-}
-
-.Message .msgBubble {
-	background-color: white;
-	padding: 10px;
-	border-radius: 0px 10px 10px 10px;
-	max-width: max-content;
-	display: flex;
-	flex-direction: column;
-}
-
-.Message .msgBubble p {
-	margin: 0;
-}
-
-.Message .messageContenet img {
-	width: 149px;
-	height: 154px;
-}
-
-.Message .timestamp {
-	font-size: 11px;
-	color: gray;
-	margin-top: 2px;
-	padding-left: 44px;
-}
-
-/* Sender - RIGHT aligned */
+.Message,
 .Owner {
-	background-color: transparent;
-	padding: 4px 10px;
-	margin-bottom: 4px;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
+  display: flex;
+  padding: 3px 8px;
 }
 
-.Owner .messageRow {
-	display: flex;
-	align-items: flex-end;
-	gap: 8px;
-	justify-content: flex-end;
+.Owner {
+  justify-content: flex-end;
 }
 
-.Owner .messageRow > .messageContenet {
-	order: -1;
+.messageRow {
+  display: flex;
+  min-width: 0;
+  max-width: min(75%, 560px);
+}
+
+.messageContenet {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
 .Owner .messageContenet {
-	display: flex;
-	align-items: flex-end;
-	gap: 4px;
+  flex-direction: row-reverse;
+}
+
+.msgBubble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  column-gap: 10px;
+  min-width: 0;
+  padding: 8px 10px 6px;
+  border-radius: 4px 10px 10px 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.09);
+  font-size: 14px;
 }
 
 .Owner .msgBubble {
-	background-color: #5b748d;
-	padding: 10px;
-	border-radius: 10px 0px 10px 10px;
-	color: white;
-	max-width: max-content;
-	overflow-wrap: break-word;
-	white-space: pre-wrap;
-	display: flex;
-	flex-direction: column;
+  border-radius: 10px 4px 10px 10px;
+  background: var(--bubble-out);
 }
 
-.Owner .msgBubble p {
-	margin: 0;
+.msgBubble p {
+  flex: 1 1 auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
-.Owner .messageContenet img {
-	width: 149px;
-	height: 154px;
+.msgMeta {
+  display: inline-flex;
+  gap: 6px;
 }
 
-.Owner .timestamp {
-	font-size: 11px;
-	color: gray;
-	margin-top: 2px;
-	padding-right: 44px;
-}
-
-
-/*i chnage the align-items:center to flex-end becz of img is upper to mesage*/
-
-/* ---------- Responsive additions (no color/value changes above) ---------- */
-
-@media (max-width: 768px) {
-
-	.Message,
-	.Owner {
-		padding: 3px 8px;
-	}
-
-	.Message .msgBubble,
-	.Owner .msgBubble {
-		padding: 8px;
-		font-size: 14px;
-	}
-
-	.Message .messageContenet img,
-	.Owner .messageContenet img {
-		width: 110px;
-		height: 114px;
-	}
-
-	.Message .timestamp,
-	.Owner .timestamp {
-		padding-left: 40px;
-		padding-right: 40px;
-	}
-}
-
-@media (max-width: 480px) {
-
-	.Message,
-	.Owner {
-		padding: 2px 6px;
-	}
-
-	.Message .msgBubble,
-	.Owner .msgBubble {
-		padding: 7px;
-		font-size: 13px;
-	}
-
-	.Message .messageContenet img,
-	.Owner .messageContenet img {
-		width: 90px;
-		height: 92px;
-	}
-
-	.Message .timestamp,
-	.Owner .timestamp {
-		font-size: 10px;
-		padding-left: 36px;
-		padding-right: 36px;
-	}
-}
-
-.msgActions {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-}
-
-.msgMenuBtn {
-	background: none;
-	border: none;
-	color: #888;
-	cursor: pointer;
-	font-size: 16px;
-	padding: 0 2px;
-	opacity: 0;
-	transition: opacity 0.2s;
-}
-
-.Message:hover .msgMenuBtn,
-.Owner:hover .msgMenuBtn {
-	opacity: 1;
-}
-
-.msgMenu {
-	position: absolute;
-	bottom: 100%;
-	right: 0;
-	background: #3d5770;
-	border: 1px solid #5b748d;
-	border-radius: 4px;
-	z-index: 5;
-	overflow: hidden;
-}
-
-.msgMenu button {
-	display: block;
-	width: 100%;
-	padding: 6px 14px;
-	background: none;
-	border: none;
-	color: #d1dce5;
-	cursor: pointer;
-	font-size: 13px;
-	text-align: left;
-	white-space: nowrap;
-}
-
-.msgMenu button:hover {
-	background: #4a6580;
-}
-
-.deletedBubble {
-	background-color: #ccc !important;
-	border-radius: 10px !important;
-}
-
-.Owner .deletedBubble {
-	background-color: rgba(255,255,255,0.2) !important;
-}
-
-.deletedMsg {
-	font-style: italic;
-	color: #666;
-	margin: 0;
-}
-
-.Owner .deletedMsg {
-	color: #aaa;
+.editedTag,
+.timestamp {
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
 }
 
 .editedTag {
-	font-size: 10px;
-	color: #888;
-	font-style: italic;
-	align-self: flex-end;
-	margin-top: 2px;
+  font-style: italic;
 }
 
-.Owner .msgBubble .editedTag {
-	color: rgba(255,255,255,0.6);
+.deletedMsg {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.msgActions {
+  position: relative;
+  display: inline-flex;
+}
+
+.msgMenuBtn {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.Owner:hover .msgMenuBtn,
+.msgMenuBtn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .msgMenuBtn {
+    opacity: 1;
+  }
+}
+
+.msgMenu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 5;
+  min-width: 120px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.msgMenu button {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+
+.msgMenu button:last-child {
+  border-top: 1px dashed var(--line);
+  color: var(--danger);
+}
+
+.msgMenu button:hover {
+  background: var(--soft);
 }
 
 .editInput input {
-	background: #fff;
-	border: 1px solid #5b748d;
-	border-radius: 4px;
-	padding: 4px 8px;
-	font-size: 14px;
-	width: 100%;
-	outline: none;
+  width: 260px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+/* A fixed box, so the list does not jump while media loads. */
+.msgMedia {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: 200px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+video.msgMedia {
+  background: #000;
+  object-fit: contain;
+}
+
+.msgAudio {
+  width: 250px;
+  max-width: 100%;
+}
+
+.msgFile {
+  color: var(--link);
 }

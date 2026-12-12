@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import "./Navbar.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { clearSecondUser } from "../../../store/secondUserSlice";
 import { removeUser } from "../../../store/userSlice";
@@ -10,6 +10,7 @@ import axios from '../../../Utilities/axios.js';
 import { ENDPOINTS } from '../../../constants/api.js';
 import { socket } from '../../../socket.js';
 import Avatar from "../../common/Avatar.jsx";
+import { BrandIcon, ChatIcon, LogoutIcon } from "../../common/Icons.jsx";
 
 function Navbar() {
 	const navigate = useNavigate();
@@ -45,25 +46,28 @@ function Navbar() {
 		navigate("/login");
 	};
 
+	const name = usernameSession || usernameRedux;
+
 	return (
-		<div className="Navbar">
-			<span className="navLogo">Logo</span>
+		<nav className="Navbar" aria-label="Main">
+			<Link to="/" className="brand-mark" title="Chat" aria-label="Home">
+				<BrandIcon size={24} />
+			</Link>
 
-			<div className="user">
-				<div className="section-user-div">
-					<Link to="/update-profile" className="profile-link">
-						<Avatar src={profileImage} alt={usernameSession || usernameRedux} size={32} />
-					</Link>
+			<NavLink to="/" end className="rail-link" title="Chats" aria-label="Chats">
+				<ChatIcon />
+			</NavLink>
 
-					<Link to="/update-profile" className="profile-link">
-						<span>{usernameSession || usernameRedux}</span>
-					</Link>
-				</div>
-				<button onClick={handleLogout}>
-					Logout
-				</button>
-			</div>
-		</div>
+			<span className="rail-spacer" />
+
+			<button type="button" className="rail-link" onClick={handleLogout} title="Logout" aria-label="Logout">
+				<LogoutIcon />
+			</button>
+
+			<Link to="/update-profile" className="rail-avatar" title={name} aria-label="Update profile">
+				<Avatar src={profileImage} alt={name} size={34} />
+			</Link>
+		</nav>
 	);
 }
 

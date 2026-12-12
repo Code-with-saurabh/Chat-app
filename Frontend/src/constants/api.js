@@ -18,6 +18,7 @@ export const ENDPOINTS = {
     SEARCH: (id) => `/messages/search/${id}`,
     EDIT: (id) => `/messages/edit/${id}`,
     DELETE: (id) => `/messages/delete/${id}`,
+    MEDIA: (id) => `/messages/media/${id}`,
     NOTIFICATIONS: "/messages/notifications",
     MARK_READ: "/messages/notifications/read",
   },

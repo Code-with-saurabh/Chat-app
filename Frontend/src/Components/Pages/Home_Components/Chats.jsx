@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Chats.css";
 import { setSecondUser } from "../../../store/secondUserSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   setActiveConversation,
   setMessages,
@@ -11,9 +11,12 @@ import axios from "../../../Utilities/axios.js";
 import { ENDPOINTS } from "../../../constants/api.js";
 import Avatar from "../../common/Avatar.jsx";
 
-function Chats({ img, username, message, userId, unreadCount, online, lastSeen }) {
+function Chats({ img, username, message, userId, unreadCount, online, lastSeen, typing }) {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
+  const isActive = useSelector(
+    (state) => state.chat.activeConversation?.username === username,
+  );
 
   const handleParticularUser = async () => {
     if (loading) return;
@@ -61,14 +64,19 @@ function Chats({ img, username, message, userId, unreadCount, online, lastSeen }
   return (
     <div className="Chats">
       <div
-        className={`userChat ${loading ? "disabled" : ""}`}
+        className={`userChat ${loading ? "disabled" : ""} ${isActive ? "active" : ""}`}
         onClick={handleParticularUser}
       >
-        <Avatar src={img} alt={username} size={40} />
+        <span className="avatarWrap">
+          <Avatar src={img} alt={username} size={40} />
+          {online && <span className="onlineDot" role="img" aria-label="online" />}
+        </span>
 
         <div className="userInfo">
           <span>{username}</span>
-          <p className="lastMessage">{message || "Start conversation..."}</p>
+          <p className={`lastMessage ${typing ? "is-typing" : ""}`}>
+            {typing ? "typing..." : message || "Start conversation..."}
+          </p>
           {unreadCount > 0 && <div className="chatBadge">{unreadCount}</div>}
         </div>
       </div>

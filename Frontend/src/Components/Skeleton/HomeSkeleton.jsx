@@ -4,16 +4,14 @@ import "./HomeSkeleton.css";
 export default function HomeSkeleton() {
   return (
     <div className="Home">
+      <div className="Navbar">
+        <div className="sk logoSk"></div>
+      </div>
+      <main className="panel">
       <div className="container">
 
         {/* ========== SIDEBAR SKELETON ========== */}
         <div className="Sidebar">
-
-          {/* Navbar Skeleton */}
-          <div className="navSk">
-            <div className="sk logoSk"></div>
-            <div className="sk profileSk"></div>
-          </div>
 
           {/* Search Skeleton */}
           <div className="searchSkWrapper">
@@ -67,6 +65,7 @@ export default function HomeSkeleton() {
         </div>
 
       </div>
+      </main>
     </div>
   );
 }

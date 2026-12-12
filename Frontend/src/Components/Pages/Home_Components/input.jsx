@@ -3,6 +3,10 @@ import "./input.css";
 import { useSelector, useDispatch } from 'react-redux';
 import { addMessage } from '../../../store/chatSlice.js';
 import { socket } from '../../../socket.js';
+import axios from '../../../Utilities/axios.js';
+import { ENDPOINTS } from '../../../constants/api.js';
+import { MAX_MEDIA_BYTES } from '../../../Utilities/media.js';
+import { ArrowUpIcon, ImageIcon, PlusIcon } from '../../common/Icons.jsx';
 
 function Input() {
 	const activeConversation = useSelector(
@@ -17,6 +21,8 @@ function Input() {
 		);
 
 	const [currentMessage, setCurrentMessage] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const [uploadError, setUploadError] = useState("");
 	const dispatch = useDispatch();
 	const typingTimeoutRef = useRef(null);
 
@@ -34,6 +40,8 @@ function Input() {
 				_id: data._id,
 				senderId: data.sender,
 				message: data.text,
+				media: data.media,
+				messageType: data.messageType,
 				timestamp: data.createdAt,
 				conversationId: data.conversationId
 			}));
@@ -69,6 +77,41 @@ function Input() {
 		});
 
 		setCurrentMessage("");
+		stopTyping();
+	}
+
+	async function handleFile(e) {
+		const file = e.target.files[0];
+		// Lets the same file be picked again.
+		e.target.value = "";
+		if (!file || !conversationId) return;
+
+		if (file.size > MAX_MEDIA_BYTES) {
+			setUploadError("File must be 25 MB or smaller.");
+			return;
+		}
+
+		const formData = new FormData();
+		formData.append("file", file);
+		setUploadError("");
+		setUploading(true);
+
+		try {
+			const res = await axios.post(ENDPOINTS.MESSAGES.MEDIA(conversationId), formData);
+			const data = res.data.data;
+			dispatch(addMessage({
+				_id: data._id,
+				senderId: data.sender,
+				media: data.media,
+				messageType: data.messageType,
+				timestamp: data.createdAt,
+				conversationId: data.conversationId
+			}));
+		} catch (error) {
+			setUploadError(error.response?.data?.message || "Could not send the file.");
+		} finally {
+			setUploading(false);
+		}
 	}
 
 	function handleKeyDown(e) {
@@ -97,25 +140,35 @@ function Input() {
 	}
 
 	return (
+		<>
+		{(uploading || uploadError) && (
+			<p className={`uploadStatus ${uploadError && !uploading ? "is-error" : ""}`} role="status">
+				{uploading ? "Sending file..." : uploadError}
+			</p>
+		)}
 		<div className="input">
+			<input type="file" style={{ display: "none" }} id="file" accept="image/*,video/*,audio/*,application/pdf" onChange={handleFile} disabled={uploading} />
+			<label htmlFor="file" className="icon-btn" title="Send video, audio or PDF">
+				<PlusIcon />
+			</label>
+			<input type="file" style={{ display: 'none' }} id="img" accept="image/*" onChange={handleFile} disabled={uploading} />
+			<label htmlFor="img" className="icon-btn" title="Send image">
+				<ImageIcon />
+			</label>
 			<input type="text"
-				placeholder="Type.."
+				className="composer"
+				placeholder="Type a message"
+				aria-label="Type a message"
 				value={currentMessage}
 				onChange={handleCurrentMessage}
 				onKeyDown={handleKeyDown}
 			/>
-			<div className="send">
-				<input type="file" style={{ display: "none" }} id="file" />
-				<label htmlFor="file">
-					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="lightgray"><path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z" /></svg>
-				</label>
-				<input type="file" style={{ display: 'none' }} id="img" accept="image/*" />
-				<label htmlFor="img">
-					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="lightgray"><path d="M480-480ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h320v80H200v560h560v-320h80v320q0 33-23.5 56.5T760-120H200Zm40-160h480L570-480 450-320l-90-120-120 160Zm440-320v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Z" /></svg>
-				</label>
-				<button onClick={handleMessage}>Send</button>
-			</div>
+			<button type="button" className="btn-primary" onClick={handleMessage} disabled={!currentMessage.trim()}>
+				Send
+				<ArrowUpIcon size={15} />
+			</button>
 		</div>
+		</>
 	);
 }
 

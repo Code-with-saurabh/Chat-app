@@ -125,6 +125,8 @@ function Messages() {
                 timestamp={msg?.timestamp || msg?.createdAt}
                 isDeleted={msg?.isDeleted}
                 isEdited={msg?.isEdited}
+                media={msg?.media}
+                messageType={msg?.messageType}
               />
             </div>
           );

@@ -4,11 +4,12 @@ import Messages from "./Messages.jsx";
 import Input from "./input.jsx";
 import { useSelector, useDispatch } from "react-redux";
 import { markConversationRead } from "../../../store/notificationSlice.js";
-import { setActiveConversation, setMessages, updateActiveUserStatus } from "../../../store/chatSlice.js";
+import { setActiveConversation, updateActiveUserStatus } from "../../../store/chatSlice.js";
 import { socket } from "../../../socket.js";
 import axios from "../../../Utilities/axios.js";
 import { ENDPOINTS } from "../../../constants/api.js";
 import Avatar from "../../common/Avatar.jsx";
+import { BackIcon, BellIcon, CloseIcon, SearchIcon } from "../../common/Icons.jsx";
 
 function Chat() {
   const dispatch = useDispatch();
@@ -28,11 +29,18 @@ function Chat() {
     (state) => state.chat.activeConversation,
   );
   const currentUser = sessionStorage.getItem("id");
+  const otherUserId = activeConversation?.members
+    ?.map(String)
+    .find((id) => id !== currentUser);
 
   useEffect(() => {
     if (activeConversation?._id) {
       dispatch(markConversationRead(activeConversation._id));
+      axios
+        .put(ENDPOINTS.MESSAGES.MARK_READ, { conversationId: activeConversation._id })
+        .catch((err) => console.error("Mark read error:", err));
     }
+    setIsTyping(false);
     setShowSearch(false);
     setSearchQuery("");
     setSearchResults([]);
@@ -90,13 +98,13 @@ function Chat() {
 
   useEffect(() => {
     const handleTyping = ({ senderId }) => {
-      if (senderId === activeConversation?.username) {
+      if (senderId === otherUserId) {
         setIsTyping(true);
       }
     };
 
     const handleStopTyping = ({ senderId }) => {
-      if (senderId === activeConversation?.username) {
+      if (senderId === otherUserId) {
         setIsTyping(false);
       }
     };
@@ -120,10 +128,10 @@ function Chat() {
       socket.off("userOnline", handleUserOnline);
       socket.off("userOffline", handleUserOffline);
     };
-  }, [activeConversation?.username, dispatch]);
+  }, [otherUserId, dispatch]);
 
   const getLastSeen = (lastSeen) => {
-    if (!lastSeen) return "";
+    if (!lastSeen) return "offline";
 
     const date = new Date(lastSeen);
     const today = new Date();
@@ -157,20 +165,22 @@ function Chat() {
   return (
     <div className="Chat">
       <div className="ChatInfo">
-        <span
-          className="backToSidebar"
+        <button
+          type="button"
+          className="icon-btn backToSidebar"
           onClick={() => dispatch(setActiveConversation(null))}
+          aria-label="Back to chats"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            height="22px"
-            viewBox="0 -960 960 960"
-            width="22px"
-            fill="#FFFFFF"
-          >
-            <path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z" />
-          </svg>
-        </span>
+          <BackIcon />
+        </button>
+
+        {activeConversation && (
+          <Avatar
+            src={activeConversation.profileImage}
+            alt={activeConversation.groupName || activeConversation.username || "Chat"}
+            size={38}
+          />
+        )}
 
         <span className="nameP">
           <span className="nameP-text">
@@ -178,36 +188,28 @@ function Chat() {
               activeConversation?.username ||
               "Chat"}
           </span>
-          {(activeConversation?.username) &&
-            (activeConversation?.online) ?
-            <span className="online-Status">
-              {isTyping ? "typing..." : "online"}
-            </span> :
-            <span className="online-Status">{getLastSeen(activeConversation?.lastSeen)}</span>
-          }
+          {activeConversation && (
+            <span className={`online-Status ${isTyping || activeConversation.online ? "is-online" : ""}`}>
+              {isTyping
+                ? "typing..."
+                : activeConversation.online
+                  ? "online"
+                  : getLastSeen(activeConversation.lastSeen)}
+            </span>
+          )}
         </span>
 
         <div className="ChatIcon">
-          <span className="searchBtn" onClick={() => setShowSearch(!showSearch)}>
-            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF">
-              <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" />
-            </svg>
-          </span>
+          <button type="button" className="icon-btn searchBtn" onClick={() => setShowSearch(!showSearch)} aria-label="Search in conversation">
+            <SearchIcon />
+          </button>
 
-          <span className="notification" onClick={toggleNotifications} style={{cursor:"pointer"}}>
+          <button type="button" className="icon-btn notification" onClick={toggleNotifications} aria-label="Notifications">
             {unreadCount > 0 && (
               <span className="badge">{unreadCount}</span>
             )}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              height="24px"
-              viewBox="0 -960 960 960"
-              width="24px"
-              fill="#FFFFFF"
-            >
-              <path d="M160-200v-80h80v-240q0-83 50-147.5T440-754v-26q0-17 11.5-28.5T480-820q17 0 28.5 11.5T520-780v26q100 23 150 87.5T720-520v240h80v80H160Zm320 120q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80Z" />
-            </svg>
-          </span>
+            <BellIcon />
+          </button>
 
           {showNotifications && (
             <div className="notifPanel">
@@ -247,7 +249,9 @@ function Chat() {
             onChange={(e) => handleSearch(e.target.value)}
             autoFocus
           />
-          <span className="searchClose" onClick={() => { setShowSearch(false); setSearchQuery(""); setSearchResults([]); }}>✕</span>
+          <button type="button" className="icon-btn searchClose" aria-label="Close search" onClick={() => { setShowSearch(false); setSearchQuery(""); setSearchResults([]); }}>
+            <CloseIcon size={15} />
+          </button>
           {searchResults.length > 0 && (
             <div className="searchResults">
               {searchResults.map((msg) => (
@@ -263,12 +267,19 @@ function Chat() {
       )}
 
       {!activeConversation ? (
-        <div className="Chat noChatSelected">
+        <div className="noChatSelected">
           <p>Select a user to start chatting...</p>
         </div>
       ) : (
         <>
           <Messages />
+          {isTyping && (
+            <div className="typingBubble" role="status" aria-label="typing">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
           <Input />
         </>
       )}
