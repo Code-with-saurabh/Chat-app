@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import "./Media.css";
 import api, { errorMessage } from "../../Utilities/axios.js";
 import { ENDPOINTS } from "../../constants/api.js";
 import { ACCEPTED_MEDIA, MAX_TEXT_LENGTH } from "../../constants/limits.js";
 import { formatSize } from "../../Utilities/media.js";
-import { addMessage } from "../../store/chatSlice.js";
+import { addMessage, setReplyingTo } from "../../store/chatSlice.js";
 import { CloseIcon, FileIcon, PlusIcon, SendIcon } from "../common/Icons.jsx";
 
 const PreviewContent = ({ item }) => {
@@ -18,6 +18,7 @@ const PreviewContent = ({ item }) => {
 
 const MediaPreview = ({ conversationId, attachments, error, setError, addFiles, removeAttachment, setCaption, onClose }) => {
   const dispatch = useDispatch();
+  const replyingTo = useSelector((state) => state.chat.replyingTo);
   const [activeId, setActiveId] = useState(attachments[0]?.id);
   const [sending, setSending] = useState(false);
   const inputRef = useRef(null);
@@ -39,12 +40,14 @@ const MediaPreview = ({ conversationId, attachments, error, setError, addFiles, 
     for (const item of attachments) {
       const formData = new FormData();
       formData.append("text", item.caption);
+      if (replyingTo) formData.append("replyTo", replyingTo._id);
       formData.append("file", item.file);
 
       try {
         const res = await api.post(ENDPOINTS.MESSAGES.MEDIA(conversationId), formData);
         dispatch(addMessage(res.data.data));
         removeAttachment(item.id);
+        dispatch(setReplyingTo(null));
       } catch (requestError) {
         setError(errorMessage(requestError, "Could not send the file."));
         setSending(false);

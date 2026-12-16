@@ -9,6 +9,10 @@ import { closeChat } from "../store/chatSlice.js";
 import { clearUsers } from "../store/usersSlice.js";
 import { clearNotifications } from "../store/notificationSlice.js";
 
+import { clearGroups } from "../store/groupsSlice.js";
+import { clearSettings } from "../store/settingsSlice.js";
+import { closeModal } from "../store/uiSlice.js";
+
 export const useLogout = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -28,6 +32,9 @@ export const useLogout = () => {
       dispatch(closeChat());
       dispatch(clearUsers());
       dispatch(clearNotifications());
+      dispatch(clearGroups());
+      dispatch(clearSettings());
+      dispatch(closeModal());
       navigate("/login");
     },
     [dispatch, navigate]

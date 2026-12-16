@@ -5,54 +5,92 @@ import api from "../Utilities/axios.js";
 import { ENDPOINTS } from "../constants/api.js";
 import { previewText } from "../Utilities/media.js";
 import { requestNotificationPermission, showDesktopNotification } from "../Utilities/desktopNotification.js";
+import { isSilenced, notificationTitle } from "../Utilities/notificationRules.js";
+import { playMessageSound } from "../Utilities/sound.js";
 import { setPresence, setTyping, setUsers, upsertUser } from "../store/usersSlice.js";
 import { addNotification, loadNotifications, selectUnreadCount } from "../store/notificationSlice.js";
-import { addMessage, messageDeleted, messageEdited, messagesLoaded, messagesSeen } from "../store/chatSlice.js";
-import { markConversationRead, useOpenChat } from "./useOpenChat.js";
+import {
+  addMessage,
+  closeChat,
+  disappearingChanged,
+  messageDeleted,
+  messageEdited,
+  messagePatched,
+  messagesDelivered,
+  messagesLoaded,
+  messagesSeen,
+  removeMessage,
+} from "../store/chatSlice.js";
+import { setGroups, setGroupTimer, setGroupTyping, setInvitations } from "../store/groupsSlice.js";
+import { loadSettings, setChatSetting } from "../store/settingsSlice.js";
+import { markConversationRead, useOpenNotification } from "./useOpenChat.js";
 
 const RECONNECT_DELAY = 2000;
 
 export const useRealtime = () => {
   const dispatch = useDispatch();
   const store = useStore();
-  const openChat = useOpenChat();
-  const openChatRef = useRef(openChat);
+  const openNotification = useOpenNotification();
+  const openRef = useRef(openNotification);
 
   useEffect(() => {
-    openChatRef.current = openChat;
-  }, [openChat]);
+    openRef.current = openNotification;
+  }, [openNotification]);
 
   useEffect(() => {
     let refreshTimer = null;
     let reconnectTimer = null;
     let hasConnected = false;
 
-    const loadUsers = () =>
+    const load = (url, action, label) =>
       api
-        .get(ENDPOINTS.USERS.ALL)
-        .then((res) => dispatch(setUsers(res.data.data || [])))
-        .catch((error) => console.error("Users error:", error));
+        .get(url)
+        .then((res) => dispatch(action(res.data.data)))
+        .catch((error) => console.error(`${label} error:`, error));
 
+    const loadUsers = () => load(ENDPOINTS.USERS.ALL, setUsers, "Users");
+    const loadInvitations = () => load(ENDPOINTS.GROUPS.INVITATIONS, setInvitations, "Invitations");
+    const loadAllSettings = () => load(ENDPOINTS.CHATS.SETTINGS, loadSettings, "Settings");
     const loadAllNotifications = () =>
-      api
-        .get(ENDPOINTS.MESSAGES.NOTIFICATIONS)
-        .then((res) => dispatch(loadNotifications(res.data.data)))
-        .catch((error) => console.error("Notifications error:", error));
+      load(ENDPOINTS.MESSAGES.NOTIFICATIONS, loadNotifications, "Notifications");
+
+    const loadGroups = async () => {
+      await load(ENDPOINTS.GROUPS.ROOT, setGroups, "Groups");
+      const { activeChat } = store.getState().chat;
+      const { list, loaded } = store.getState().groups;
+      if (loaded && activeChat?.isGroup && !list.some((g) => g.conversationId === activeChat.conversationId)) {
+        dispatch(closeChat());
+      }
+    };
+
+    const refreshLists = () => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        loadUsers();
+        loadGroups();
+      }, 300);
+    };
+
+    const loadEverything = () => {
+      loadUsers();
+      loadGroups();
+      loadInvitations();
+      loadAllSettings();
+      loadAllNotifications();
+    };
+
+    const openConversationId = () => store.getState().chat.activeChat?.conversationId;
 
     const reloadMessages = () => {
-      const conversationId = store.getState().chat.activeChat?.conversationId;
+      const conversationId = openConversationId();
       if (!conversationId) return;
       api
         .get(ENDPOINTS.MESSAGES.BY_CONVERSATION(conversationId))
         .then((res) => {
-          if (store.getState().chat.activeChat?.conversationId === conversationId) {
-            dispatch(messagesLoaded(res.data.data || []));
-          }
+          if (openConversationId() === conversationId) dispatch(messagesLoaded(res.data.data || []));
         })
         .catch((error) => console.error("Messages error:", error));
     };
-
-    const openConversationId = () => store.getState().chat.activeChat?.conversationId;
 
     const reconnect = () => {
       clearTimeout(reconnectTimer);
@@ -62,6 +100,7 @@ export const useRealtime = () => {
     };
 
     const isReading = (conversationId) =>
+      Boolean(conversationId) &&
       openConversationId() === conversationId &&
       window.location.pathname === "/" &&
       !document.hidden &&
@@ -70,8 +109,7 @@ export const useRealtime = () => {
     const handlers = {
       connect: () => {
         if (hasConnected) {
-          loadUsers();
-          loadAllNotifications();
+          loadEverything();
           reloadMessages();
         }
         hasConnected = true;
@@ -90,27 +128,53 @@ export const useRealtime = () => {
       userOffline: ({ userId, lastSeen }) => dispatch(setPresence({ userId, isOnline: false, lastSeen })),
       userTyping: ({ senderId }) => dispatch(setTyping({ userId: senderId, isTyping: true })),
       userStopTyping: ({ senderId }) => dispatch(setTyping({ userId: senderId, isTyping: false })),
+      groupTyping: (payload) => dispatch(setGroupTyping(payload)),
       receiveMessage: (message) => {
         dispatch(addMessage(message));
-        clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(loadUsers, 300);
+        refreshLists();
       },
-      messageEdited: (payload) => dispatch(messageEdited(payload)),
-      messageDeleted: ({ messageId }) => dispatch(messageDeleted(messageId)),
+      messageEdited: (payload) => {
+        dispatch(messageEdited(payload));
+        refreshLists();
+      },
+      messageDeleted: ({ messageId }) => {
+        dispatch(messageDeleted(messageId));
+        refreshLists();
+      },
+      messageRemoved: ({ messageId }) => {
+        dispatch(removeMessage(messageId));
+        refreshLists();
+      },
+      messagePatched: (payload) => dispatch(messagePatched(payload)),
+      messagesDelivered: (payload) => dispatch(messagesDelivered(payload)),
       messagesSeen: (payload) => dispatch(messagesSeen(payload)),
+      groupsChanged: loadGroups,
+      invitationsChanged: loadInvitations,
+      chatSettingsChanged: (payload) => dispatch(setChatSetting(payload)),
+      disappearingChanged: (payload) => {
+        dispatch(disappearingChanged(payload));
+        dispatch(setGroupTimer(payload));
+      },
       newNotification: (notification) => {
         if (isReading(notification.conversationId)) {
           markConversationRead(dispatch, notification.conversationId);
           return;
         }
 
-        dispatch(addNotification(notification));
-        showDesktopNotification({
-          title: notification.sender?.Username || "New message",
-          body: previewText(notification.messageId),
-          tag: notification.conversationId,
-          onClick: () => openChatRef.current(notification.sender._id, notification.messageId._id),
-        });
+        const { settings } = store.getState();
+        const silent = isSilenced(notification, settings);
+        dispatch(addNotification({ ...notification, silent }));
+        if (silent) return;
+
+        if (settings.preferences.sound) playMessageSound();
+        if (settings.preferences.desktop) {
+          showDesktopNotification({
+            title: notificationTitle(notification),
+            body: notification.text || previewText(notification.messageId),
+            tag: notification.conversationId || notification._id,
+            onClick: () => openRef.current(notification),
+          });
+        }
       },
     };
 
@@ -132,8 +196,7 @@ export const useRealtime = () => {
     const unsubscribe = store.subscribe(updateTitle);
 
     requestNotificationPermission();
-    loadUsers();
-    loadAllNotifications();
+    loadEverything();
     socket.connect();
 
     return () => {

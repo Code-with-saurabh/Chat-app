@@ -27,6 +27,7 @@ const markNotificationsRead = asyncHandler(async (req, res) => {
     const conversationId = String(req.body?.conversationId || "");
 
     if (isObjectId(conversationId)) filter.conversationId = conversationId;
+    if (req.body?.system === true) filter.conversationId = null;
 
     await Notification.updateMany(filter, { $set: { isRead: true } });
 

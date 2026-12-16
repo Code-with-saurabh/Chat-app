@@ -8,7 +8,7 @@ export const useSendMessage = () => {
   const dispatch = useDispatch();
 
   return useCallback(
-    (conversationId, text) => {
+    (conversationId, text, replyTo = null) => {
       const tempId = `temp-${Date.now()}-${Math.random()}`;
 
       dispatch(
@@ -17,13 +17,14 @@ export const useSendMessage = () => {
           conversationId,
           sender: getUserId(),
           text,
+          replyTo,
           messageType: "text",
           createdAt: new Date().toISOString(),
           status: "sending",
         })
       );
 
-      socket.timeout(10000).emit("sendMessage", { conversationId, text }, (error, response) => {
+      socket.timeout(10000).emit("sendMessage", { conversationId, text, replyTo: replyTo?._id }, (error, response) => {
         if (error || response?.error) {
           dispatch(failMessage(tempId));
           dispatch(setNotice(response?.error || "Message not sent. Check your connection."));

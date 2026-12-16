@@ -25,6 +25,15 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
+    status: { type: String, default: "", maxlength: 140 },
+    notificationPrefs: {
+        message: { type: Boolean, default: true },
+        group: { type: Boolean, default: true },
+        invite: { type: Boolean, default: true },
+        status: { type: Boolean, default: true },
+        sound: { type: Boolean, default: true },
+        desktop: { type: Boolean, default: true },
+    },
     lastSeen: {
         type: Date,
     },

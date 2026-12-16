@@ -29,7 +29,9 @@ function Login() {
       saveTokens(account);
       saveAccount(account);
       dispatch(setUser(account));
-      navigate("/");
+      const next = sessionStorage.getItem("afterLogin");
+      sessionStorage.removeItem("afterLogin");
+      navigate(next || "/");
     } catch (requestError) {
       setError(errorMessage(requestError, "Login failed."));
     } finally {

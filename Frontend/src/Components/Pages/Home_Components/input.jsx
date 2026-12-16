@@ -2,16 +2,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "./input.css";
 import EmojiPicker from "./EmojiPicker.jsx";
-import { setNotice } from "../../../store/chatSlice.js";
+import { setNotice, setReplyingTo } from "../../../store/chatSlice.js";
+import { previewText } from "../../../Utilities/media.js";
 import { socket } from "../../../socket.js";
 import { useSendMessage } from "../../../hooks/useSendMessage.js";
 import { ACCEPTED_MEDIA, COUNTER_THRESHOLD, MAX_TEXT_LENGTH } from "../../../constants/limits.js";
-import { ClipIcon, ImageIcon, SendIcon, SmileIcon } from "../../common/Icons.jsx";
+import { ClipIcon, CloseIcon, ImageIcon, SendIcon, SmileIcon } from "../../common/Icons.jsx";
 
-function Input({ conversationId, receiverId, onFiles }) {
+function Input({ conversationId, receiverId, members, onFiles }) {
   const dispatch = useDispatch();
   const sendMessage = useSendMessage();
   const notice = useSelector((state) => state.chat.notice);
+  const replyingTo = useSelector((state) => state.chat.replyingTo);
+  const me = useSelector((state) => state.user.id);
+  const users = useSelector((state) => state.users.list);
   const [text, setText] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
   const textareaRef = useRef(null);
@@ -29,21 +33,28 @@ function Input({ conversationId, receiverId, onFiles }) {
     return () => clearTimeout(timer);
   }, [notice, dispatch]);
 
+  const typingTarget = () => (receiverId ? { receiverId } : { conversationId });
+
   useEffect(
     () => () => {
       clearTimeout(typingTimer.current);
-      socket.emit("stopTyping", { receiverId });
+      socket.emit("stopTyping", receiverId ? { receiverId } : { conversationId });
     },
-    [receiverId]
+    [receiverId, conversationId]
   );
+
+  useEffect(() => {
+    if (replyingTo) textareaRef.current.focus();
+  }, [replyingTo]);
 
   const remaining = MAX_TEXT_LENGTH - text.length;
 
   const announceTyping = () => {
     if (!socket.connected) return;
-    socket.emit("typing", { receiverId });
+    const target = typingTarget();
+    socket.emit("typing", target);
     clearTimeout(typingTimer.current);
-    typingTimer.current = setTimeout(() => socket.emit("stopTyping", { receiverId }), 2000);
+    typingTimer.current = setTimeout(() => socket.emit("stopTyping", target), 2000);
   };
 
   const handleChange = (event) => {
@@ -53,12 +64,31 @@ function Input({ conversationId, receiverId, onFiles }) {
 
   const submit = () => {
     if (!text.trim()) return;
-    sendMessage(conversationId, text.trim());
+    sendMessage(conversationId, text.trim(), replyingTo);
+    dispatch(setReplyingTo(null));
     setText("");
     setShowEmoji(false);
     clearTimeout(typingTimer.current);
-    socket.emit("stopTyping", { receiverId });
+    socket.emit("stopTyping", typingTarget());
   };
+
+  const mentionQuery = members ? /(?:^|\s)@([^@\n]*)$/.exec(text)?.[1] : undefined;
+  const suggestions =
+    mentionQuery === undefined
+      ? []
+      : members.filter((member) => member.id !== me && member.username.toLowerCase().startsWith(mentionQuery.toLowerCase()));
+
+  const mention = (username) => {
+    setText((current) => `${current.slice(0, current.lastIndexOf("@"))}@${username} `);
+    textareaRef.current.focus();
+  };
+
+  const replyName =
+    replyingTo &&
+    (replyingTo.sender === me
+      ? "You"
+      : members?.find((member) => member.id === replyingTo.sender)?.username ||
+        users.find((user) => user.id === replyingTo.sender)?.username);
 
   const handleKeyDown = (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -92,6 +122,24 @@ function Input({ conversationId, receiverId, onFiles }) {
         </p>
       )}
       {showEmoji && <EmojiPicker onPick={addEmoji} />}
+      {suggestions.length > 0 && (
+        <div className="popMenu mentionList">
+          {suggestions.map((member) => (
+            <button type="button" key={member.id} onClick={() => mention(member.username)}>@{member.username}</button>
+          ))}
+        </div>
+      )}
+      {replyingTo && (
+        <div className="replyBar">
+          <div className="replyQuote">
+            <strong>{replyName}</strong>
+            <span>{previewText(replyingTo)}</span>
+          </div>
+          <button type="button" className="icon-btn" onClick={() => dispatch(setReplyingTo(null))} aria-label="Cancel reply">
+            <CloseIcon size={13} />
+          </button>
+        </div>
+      )}
       <div className="input">
         <button type="button" className="icon-btn" onClick={() => setShowEmoji(!showEmoji)} aria-label="Emoji" title="Emoji">
           <SmileIcon />

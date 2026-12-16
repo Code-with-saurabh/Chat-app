@@ -99,6 +99,7 @@
 }
 
 .Owner:hover .msgMenuBtn,
+.Message:hover .msgMenuBtn,
 .msgMenuBtn:focus-visible {
   opacity: 1;
 }

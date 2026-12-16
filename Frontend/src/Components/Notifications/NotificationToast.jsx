@@ -2,7 +2,8 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "./NotificationToast.css";
 import { hideToast } from "../../store/notificationSlice.js";
-import { useOpenChat } from "../../hooks/useOpenChat.js";
+import { useOpenNotification } from "../../hooks/useOpenChat.js";
+import { notificationTitle } from "../../Utilities/notificationRules.js";
 import { mediaUrl, previewText } from "../../Utilities/media.js";
 import Avatar from "../common/Avatar.jsx";
 import { CloseIcon } from "../common/Icons.jsx";
@@ -11,7 +12,7 @@ const TOAST_DURATION = 5000;
 
 const NotificationToast = () => {
   const dispatch = useDispatch();
-  const openChat = useOpenChat();
+  const openTarget = useOpenNotification();
   const toast = useSelector((state) => state.notification.toast);
 
   useEffect(() => {
@@ -24,7 +25,7 @@ const NotificationToast = () => {
 
   const open = () => {
     dispatch(hideToast());
-    openChat(toast.sender._id, toast.messageId?._id);
+    openTarget(toast);
   };
 
   return (
@@ -32,8 +33,8 @@ const NotificationToast = () => {
       <button type="button" className="toastBody" onClick={open}>
         <Avatar key={toast.sender.ProfileImage} src={mediaUrl(toast.sender.ProfileImage)} alt={toast.sender.Username} size={38} />
         <span className="toastText">
-          <strong>{toast.sender.Username}</strong>
-          <span>{previewText(toast.messageId) || "sent you a message"}</span>
+          <strong>{notificationTitle(toast)}</strong>
+          <span>{toast.text || previewText(toast.messageId) || "sent you a message"}</span>
         </span>
       </button>
       <button type="button" className="icon-btn" onClick={() => dispatch(hideToast())} aria-label="Dismiss">

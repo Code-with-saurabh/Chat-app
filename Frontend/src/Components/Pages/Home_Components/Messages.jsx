@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import "./Messages.css";
@@ -27,6 +27,19 @@ function Messages({ onOpenMedia }) {
   const { messages, loadingMessages, highlightId } = useSelector((state) => state.chat);
   const currentUser = getUserId();
   const lastId = messages[messages.length - 1]?._id;
+  const activeChat = useSelector((state) => state.chat.activeChat);
+  const users = useSelector((state) => state.users.list);
+  const group = useSelector((state) =>
+    state.groups.list.find((item) => item.conversationId === state.chat.activeChat?.conversationId)
+  );
+  const recipients = activeChat?.isGroup ? (group?.members.length || 1) - 1 : 1;
+  const mentionNames = useMemo(() => (group?.members || []).map((member) => member.username), [group]);
+
+  const nameOf = (userId) => {
+    if (userId === currentUser) return "You";
+    const member = group?.members.find((item) => item.id === userId) || users.find((item) => item.id === userId);
+    return member?.username || "Former member";
+  };
 
   const virtualizer = useVirtualizer({
     count: messages.length,
@@ -90,6 +103,10 @@ function Messages({ onOpenMedia }) {
                   isOwner={message.sender === currentUser}
                   isHighlighted={message._id === highlightId}
                   onOpenMedia={onOpenMedia}
+                  senderName={activeChat?.isGroup && message.sender !== currentUser ? nameOf(message.sender) : ""}
+                  replyName={message.replyTo ? nameOf(message.replyTo.sender) : ""}
+                  recipients={recipients}
+                  mentionNames={mentionNames}
                 />
               </div>
             );

@@ -7,7 +7,7 @@ import { getUserId } from "../../../Utilities/session.js";
 import { dayLabel, formatTime } from "../../../Utilities/format.js";
 import { CloseIcon } from "../../common/Icons.jsx";
 
-function ConversationSearch({ conversationId, username, onClose }) {
+function ConversationSearch({ conversationId, username, members, onClose }) {
   const dispatch = useDispatch();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -53,7 +53,9 @@ function ConversationSearch({ conversationId, username, onClose }) {
               className="searchResultItem"
               onClick={() => dispatch(highlightMessage(message._id))}
             >
-              <span className="searchResultSender">{message.sender === getUserId() ? "You" : username}</span>
+              <span className="searchResultSender">{message.sender === getUserId()
+                  ? "You"
+                  : members?.find((member) => member.id === message.sender)?.username || username || "Member"}</span>
               <span className="searchResultText">{message.text}</span>
               <span className="searchResultTime">{dayLabel(message.createdAt)}, {formatTime(message.createdAt)}</span>
             </button>

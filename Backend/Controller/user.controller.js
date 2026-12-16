@@ -16,7 +16,9 @@ const {
 } = require("../Utilities/validators");
 const { AVATAR_OPTIONS } = require("../config/avatar");
 
-const PUBLIC_FIELDS = "Username ProfileImage lastSeen";
+const { latestVisible } = require("../Utilities/chat");
+
+const PUBLIC_FIELDS = "Username ProfileImage lastSeen status";
 
 const getMe = asyncHandler(async (req, res) => {
     return res.status(200).json(new ApiResponse(200, toAccount(req.user), "Profile fetched"));
@@ -49,11 +51,14 @@ const getAllUsers = asyncHandler(async (req, res) => {
 
     const [users, conversations] = await Promise.all([
         User.find({ _id: { $ne: currentUserId } }).select(PUBLIC_FIELDS),
-        Conversation.find({ members: currentUserId, isGroup: false }).populate({
-            path: "lastMessage",
-            select: "text sender createdAt messageType",
-        }),
+        Conversation.find({ members: currentUserId, isGroup: false }),
     ]);
+
+    const previews = new Map(
+        await Promise.all(
+            conversations.map(async (item) => [String(item._id), await latestVisible(item._id, currentUserId)])
+        )
+    );
 
     const conversationByUser = new Map(
         conversations.map((conversation) => [
@@ -67,7 +72,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
         return {
             ...toPublicUser(io, user),
             conversationId: conversation ? String(conversation._id) : null,
-            lastMessage: conversation?.lastMessage || null,
+            lastMessage: (conversation && previews.get(String(conversation._id))) || null,
         };
     });
 

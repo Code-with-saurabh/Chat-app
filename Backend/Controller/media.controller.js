@@ -4,7 +4,8 @@ const ApiError = require("../Utilities/ApiError");
 const asyncHandler = require("../Utilities/AsyncHandler");
 const { requireMemberConversation } = require("../Utilities/membership");
 const { storeFile, removeFile } = require("../Utilities/storage");
-const { asTrimmedString } = require("../Utilities/validators");
+const { expiryFor } = require("../Utilities/chat");
+const { asTrimmedString, isObjectId } = require("../Utilities/validators");
 const { getMessageType } = require("../Middleware/MediaUpload.middleware");
 const { deliverMessage } = require("../Sockets/deliver");
 const { MAX_TEXT_LENGTH } = require("../config/limits");
@@ -23,18 +24,25 @@ const sendMediaMessage = asyncHandler(async (req, res) => {
         throw error;
     }
 
-    const message = await Message.create({
+    const replyTo = String(req.body.replyTo || "");
+    const parent = isObjectId(replyTo)
+        ? await Message.exists({ _id: replyTo, conversationId: conversation._id })
+        : null;
+
+    const message = new Message({
         conversationId: conversation._id,
         sender: req.user._id,
         text: caption || undefined,
         fileName: req.file.originalname.slice(0, 200),
         media: await storeFile(req.file),
         messageType: getMessageType(req.file.mimetype),
+        replyTo: parent?._id || null,
+        expiresAt: expiryFor(conversation),
     });
 
-    await deliverMessage(req.app.get("io"), conversation, message, req.user);
+    const data = await deliverMessage(req.app.get("io"), conversation, message, req.user);
 
-    return res.status(201).json(new ApiResponse(201, message, "Message sent"));
+    return res.status(201).json(new ApiResponse(201, data, "Message sent"));
 });
 
 module.exports = { sendMediaMessage };

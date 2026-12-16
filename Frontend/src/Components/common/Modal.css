@@ -1,0 +1,24 @@
+.modalOverlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.45); }
+.modalBox { display: flex; flex-direction: column; width: min(440px, 100%); max-height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-pop); }
+.modalHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.modalHeader h2 { margin: 0; font-size: 15px; }
+.modalBody { display: flex; flex-direction: column; gap: 12px; padding: 14px; overflow-y: auto; }
+.modalBody > * { flex-shrink: 0; }
+.modalForm { display: flex; flex-direction: column; gap: 12px; }
+.formInput { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; outline: 0; background: var(--soft); color: var(--text); font-size: 14px; resize: vertical; }
+.formInput:focus { border-color: var(--brand); }
+.formLabel { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 12px; }
+.formRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.formError { margin: 0; color: var(--danger); font-size: 12.5px; }
+.sectionTitle { margin: 6px 0 0; font-size: 13px; }
+.mutedText { margin: 0; color: var(--muted); font-size: 12.5px; }
+.listRow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.listRow .grow { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 13.5px; text-align: left; overflow-wrap: anywhere; }
+.listRow small { color: var(--muted); font-size: 11.5px; }
+button.listRow { width: 100%; border-width: 0 0 1px; background: transparent; }
+.scrollList { max-height: 220px; overflow-y: auto; }
+.smallBtn { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 12px; }
+.smallBtn:hover { background: var(--soft); }
+.smallBtn.danger { color: var(--danger); }
+.joinPage { display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: 16px; background: var(--bg); text-align: center; }
+.joinPage .modalBody { align-items: center; }

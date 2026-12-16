@@ -12,14 +12,20 @@ const notificationSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "conversation",
     },
+    groupId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "conversation",
+    },
     messageId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "message",
     },
     type: {
         type: String,
-        enum: ["message", "friend_request"],
+        enum: ["message", "group_message", "mention", "invite", "join_request", "group_info", "status"],
     },
+    text: String,
+    title: String,
     isRead: {
         type: Boolean,
         default: false,

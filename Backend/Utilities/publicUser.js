@@ -4,6 +4,7 @@ const toPublicUser = (io, user) => ({
     profileImage: user.ProfileImage || null,
     isOnline: io.sockets.adapter.rooms.has(user._id.toString()),
     lastSeen: user.lastSeen || null,
+    status: user.status || "",
 });
 
 const toAccount = (user) => ({

@@ -18,6 +18,7 @@ const io = new Server(server, {
 });
 
 require("./Sockets")(io);
+require("./Sockets/expiry").startExpirySweeper(io);
 app.set("io", io);
 
 const waitForDatabase = async (retries = 10, delayMs = 3000) => {

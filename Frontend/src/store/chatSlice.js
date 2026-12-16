@@ -6,6 +6,7 @@ const initialState = {
   loadingMessages: false,
   highlightId: null,
   notice: "",
+  replyingTo: null,
 };
 
 const findMessage = (state, id) => state.messages.find((message) => message._id === id);
@@ -22,8 +23,34 @@ const chatSlice = createSlice({
       activeChat: { userId: payload, conversationId: null },
       loadingMessages: true,
     }),
+    openingGroup: (state, { payload }) => ({
+      ...initialState,
+      activeChat: { userId: null, conversationId: payload, isGroup: true },
+      loadingMessages: true,
+    }),
     conversationReady: (state, { payload }) => {
-      state.activeChat.conversationId = payload;
+      state.activeChat.conversationId = payload.conversationId;
+      state.activeChat.disappearingSeconds = payload.disappearingSeconds;
+    },
+    disappearingChanged: (state, { payload }) => {
+      if (state.activeChat?.conversationId === payload.conversationId) {
+        state.activeChat.disappearingSeconds = payload.seconds;
+      }
+    },
+    setReplyingTo: (state, { payload }) => {
+      state.replyingTo = payload;
+    },
+    messagePatched: (state, { payload }) => {
+      const message = findMessage(state, payload.messageId);
+      if (message) Object.assign(message, payload.changes);
+    },
+    messagesDelivered: (state, { payload }) => {
+      const { conversationId, userId } = payload;
+      if (state.activeChat?.conversationId !== conversationId) return;
+      state.messages.forEach((message) => {
+        if (message.sender === userId || message.deliveredTo?.includes(userId)) return;
+        message.deliveredTo = [...(message.deliveredTo || []), userId];
+      });
     },
     messagesLoaded: (state, { payload }) => {
       state.messages = payload;
@@ -58,6 +85,8 @@ const chatSlice = createSlice({
       message.isDeleted = true;
       message.text = "This message was deleted";
       message.media = null;
+      message.isPinned = false;
+      message.reactions = [];
     },
     messageEdited: (state, { payload }) => {
       const message = findMessage(state, payload.messageId);
@@ -85,7 +114,12 @@ const chatSlice = createSlice({
 
 export const {
   openingChat,
+  openingGroup,
   conversationReady,
+  disappearingChanged,
+  setReplyingTo,
+  messagePatched,
+  messagesDelivered,
   messagesLoaded,
   openFailed,
   addMessage,

@@ -4,7 +4,8 @@ import "./NotificationBell.css";
 import api from "../../Utilities/axios.js";
 import { ENDPOINTS } from "../../constants/api.js";
 import { markRead, selectUnreadCount } from "../../store/notificationSlice.js";
-import { useOpenChat } from "../../hooks/useOpenChat.js";
+import { useOpenNotification } from "../../hooks/useOpenChat.js";
+import { notificationTitle } from "../../Utilities/notificationRules.js";
 import { mediaUrl, previewText } from "../../Utilities/media.js";
 import { requestNotificationPermission } from "../../Utilities/desktopNotification.js";
 import { dayLabel, formatTime } from "../../Utilities/format.js";
@@ -13,7 +14,7 @@ import { BellIcon } from "../common/Icons.jsx";
 
 const NotificationBell = () => {
   const dispatch = useDispatch();
-  const openChat = useOpenChat();
+  const openTarget = useOpenNotification();
   const [open, setOpen] = useState(false);
   const items = useSelector((state) => state.notification.items);
   const unreadCount = useSelector(selectUnreadCount);
@@ -25,7 +26,7 @@ const NotificationBell = () => {
 
   const openNotification = (notification) => {
     setOpen(false);
-    openChat(notification.sender._id, notification.messageId?._id);
+    openTarget(notification);
   };
 
   return (
@@ -58,8 +59,8 @@ const NotificationBell = () => {
                 >
                   <Avatar src={mediaUrl(item.sender?.ProfileImage)} alt={item.sender?.Username} size={32} />
                   <span className="notifContent">
-                    <span className="notifSender">{item.sender?.Username}</span>
-                    <span className="notifText">{previewText(item.messageId) || "sent you a message"}</span>
+                    <span className="notifSender">{notificationTitle(item)}</span>
+                    <span className="notifText">{item.text || previewText(item.messageId) || "sent you a message"}</span>
                     <span className="notifTime">{dayLabel(item.createdAt)}, {formatTime(item.createdAt)}</span>
                   </span>
                 </button>

@@ -37,6 +37,8 @@ app.use("/api", apiLimiter);
 app.use("/api", require("./routes/refreshToken.routes"));
 app.use("/api/users", require("./routes/users"));
 app.use("/api/messages", require("./routes/messages"));
+app.use("/api/groups", require("./routes/groups"));
+app.use("/api/chats", require("./routes/chats"));
 
 app.use(errorMiddleware);
 

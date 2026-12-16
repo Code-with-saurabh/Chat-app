@@ -5,6 +5,7 @@ const ApiResponse = require("../Utilities/ApiResponse");
 const ApiError = require("../Utilities/ApiError");
 const asyncHandler = require("../Utilities/AsyncHandler");
 const { requireMemberConversation } = require("../Utilities/membership");
+const { REPLY_FIELDS, visibleFilter, getClearedAt, toClientMessage } = require("../Utilities/chat");
 const { isObjectId, asTrimmedString, escapeRegex } = require("../Utilities/validators");
 
 const createOrGetConversation = asyncHandler(async (req, res) => {
@@ -31,9 +32,13 @@ const createOrGetConversation = asyncHandler(async (req, res) => {
 
 const getMessagesByConversation = asyncHandler(async (req, res) => {
     const conversation = await requireMemberConversation(req.params.conversationId, req.user._id);
-    const messages = await Message.find({ conversationId: conversation._id }).sort({ createdAt: 1 });
+    const clearedAt = await getClearedAt(conversation._id, req.user._id);
+    const messages = await Message.find(visibleFilter(conversation._id, req.user._id, clearedAt))
+        .sort({ createdAt: 1 })
+        .populate(REPLY_FIELDS);
+    const data = messages.map((message) => toClientMessage(message, req.user._id));
 
-    return res.status(200).json(new ApiResponse(200, messages, "Messages fetched successfully"));
+    return res.status(200).json(new ApiResponse(200, data, "Messages fetched successfully"));
 });
 
 const searchMessages = asyncHandler(async (req, res) => {
@@ -44,8 +49,9 @@ const searchMessages = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Search query is required");
     }
 
+    const clearedAt = await getClearedAt(conversation._id, req.user._id);
     const messages = await Message.find({
-        conversationId: conversation._id,
+        $and: [visibleFilter(conversation._id, req.user._id, clearedAt)],
         text: { $regex: escapeRegex(query), $options: "i" },
         isDeleted: false,
     })

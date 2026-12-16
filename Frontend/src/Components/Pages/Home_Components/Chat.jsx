@@ -4,6 +4,8 @@ import "./Chat.css";
 import ChatHeader from "./ChatHeader.jsx";
 import ConversationSearch from "./ConversationSearch.jsx";
 import Messages from "./Messages.jsx";
+import PinnedBar from "./PinnedBar.jsx";
+import { mediaUrl } from "../../../Utilities/media.js";
 import Input from "./input.jsx";
 import MediaPreview from "../../Media/MediaPreview.jsx";
 import MediaViewer from "../../Media/MediaViewer.jsx";
@@ -20,6 +22,15 @@ function Conversation({ activeChat }) {
   const { attachments, error, setError, addFiles, removeAttachment, setCaption, clearAttachments } = useAttachments();
 
   const { conversationId } = activeChat;
+  const group = useSelector((state) =>
+    activeChat.isGroup ? state.groups.list.find((item) => item.conversationId === conversationId) : null
+  );
+  const wallpaper = useSelector((state) => state.settings.chats[conversationId]?.wallpaper || "");
+  const isImageWallpaper = wallpaper.startsWith("/") || wallpaper.startsWith("http");
+  const wallpaperClass = wallpaper && !isImageWallpaper ? `wp-${wallpaper}` : "";
+  const wallpaperStyle = isImageWallpaper
+    ? { backgroundImage: `url("${mediaUrl(wallpaper)}")`, backgroundSize: "cover", backgroundPosition: "center" }
+    : undefined;
   const mediaItems = messages.filter((message) => message.media && !message.isDeleted);
 
   const handleDrop = (event) => {
@@ -36,16 +47,24 @@ function Conversation({ activeChat }) {
 
   return (
     <div
-      className={`Chat ${dragging ? "dragging" : ""}`}
+      className={`Chat ${dragging ? "dragging" : ""} ${wallpaperClass}`}
+      style={wallpaperStyle}
       onDragOver={handleDragOver}
       onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget) && setDragging(false)}
       onDrop={handleDrop}
     >
-      <ChatHeader user={user} onToggleSearch={() => setShowSearch(!showSearch)} />
+      <ChatHeader
+        user={user}
+        group={group}
+        conversationId={conversationId}
+        onToggleSearch={() => setShowSearch(!showSearch)}
+      />
 
       {showSearch && conversationId && (
-        <ConversationSearch conversationId={conversationId} username={user?.username} onClose={() => setShowSearch(false)} />
+        <ConversationSearch conversationId={conversationId} username={user?.username} members={group?.members} onClose={() => setShowSearch(false)} />
       )}
+
+      <PinnedBar />
 
       <Messages onOpenMedia={setViewerId} />
 
@@ -59,7 +78,9 @@ function Conversation({ activeChat }) {
 
       {error && attachments.length === 0 && <p className="chatNotice">{error}</p>}
 
-      {conversationId && <Input conversationId={conversationId} receiverId={activeChat.userId} onFiles={addFiles} />}
+      {conversationId && (
+        <Input conversationId={conversationId} receiverId={activeChat.userId} members={group?.members} onFiles={addFiles} />
+      )}
 
       {attachments.length > 0 && (
         <MediaPreview
@@ -95,7 +116,7 @@ function Chat() {
     );
   }
 
-  return <Conversation key={activeChat.userId} activeChat={activeChat} />;
+  return <Conversation key={activeChat.userId || activeChat.conversationId} activeChat={activeChat} />;
 }
 
 export default Chat;

@@ -14,20 +14,22 @@ const notificationSlice = createSlice({
       state.items = payload.notifications;
       state.unread = {};
       payload.unread.forEach(({ conversationId }) => {
-        state.unread[conversationId] = (state.unread[conversationId] || 0) + 1;
+        const key = conversationId || "system";
+        state.unread[key] = (state.unread[key] || 0) + 1;
       });
     },
     addNotification: (state, { payload }) => {
       state.items = [payload, ...state.items].slice(0, 50);
-      state.unread[payload.conversationId] = (state.unread[payload.conversationId] || 0) + 1;
-      state.toast = payload;
+      const key = payload.conversationId || "system";
+      state.unread[key] = (state.unread[key] || 0) + 1;
+      if (!payload.silent) state.toast = payload;
     },
     hideToast: (state) => {
       state.toast = null;
     },
     markRead: (state, { payload }) => {
       state.items.forEach((item) => {
-        if (!payload || item.conversationId === payload) item.isRead = true;
+        if (!payload || (item.conversationId || "system") === payload) item.isRead = true;
       });
       if (payload) delete state.unread[payload];
       else state.unread = {};
