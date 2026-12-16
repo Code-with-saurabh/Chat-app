@@ -19,6 +19,8 @@
 .senderName { color: var(--link); font-weight: 600; }
 .forwardTag { color: var(--muted); font-style: italic; }
 .mention { color: var(--link); font-weight: 600; }
+.msgLink { color: var(--link); font-weight: 600; text-decoration: underline; word-break: break-word; }
+.msgLink:hover { opacity: 0.75; }
 .replyBar { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; }
 .replyBar .replyQuote { flex: 1; min-width: 0; max-width: none; margin: 0; background: var(--surface); }
 .mentionList { max-height: 160px; margin: 0 10px 6px; }

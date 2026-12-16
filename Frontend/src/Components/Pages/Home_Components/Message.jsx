@@ -10,6 +10,7 @@ import { socket } from "../../../socket.js";
 import { MAX_TEXT_LENGTH } from "../../../constants/limits.js";
 import { formatTime } from "../../../Utilities/format.js";
 import { previewText } from "../../../Utilities/media.js";
+import { tokenizeText, hrefFor } from "../../../Utilities/linkify.js";
 import { MoreIcon, TickIcon } from "../../common/Icons.jsx";
 import { useSendMessage } from "../../../hooks/useSendMessage.js";
 
@@ -18,15 +19,18 @@ const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const MENU_WIDTH = 210;
 const MENU_HEIGHT = 400;
 
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const withMentions = (text, names) => {
-  if (!names.length || !text.includes("@")) return text;
-  const pattern = new RegExp(`(@(?:${names.map(escapeRegex).join("|")}))`, "gi");
-  return text.split(pattern).map((part, index) =>
-    index % 2 ? <span key={index} className="mention">{part}</span> : part
-  );
-};
+const renderRichText = (value, names) =>
+  tokenizeText(value, names).map((part, index) => {
+    if (part.type === "mention") return <span key={index} className="mention">{part.value}</span>;
+    if (part.type === "link") {
+      return (
+        <a key={index} className="msgLink" href={hrefFor(part.value)} target="_blank" rel="noopener noreferrer nofollow">
+          {part.value}
+        </a>
+      );
+    }
+    return part.value;
+  });
 
 const deliveryState = (message, recipients) => {
   if (recipients > 0 && (message.seenBy?.length || 0) >= recipients) return "Read";
@@ -130,7 +134,7 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
               {media && !isDeleted && <MessageMedia message={message} onOpen={onOpenMedia} />}
               {(text || isDeleted) && (
                 <p className={isDeleted ? "deletedMsg" : ""}>
-                  {isDeleted ? "This message was deleted" : withMentions(visibleText, mentionNames)}
+                  {isDeleted ? "This message was deleted" : renderRichText(visibleText, mentionNames)}
                   {isLong && !isDeleted && (
                     <button type="button" className="readMore" onClick={() => setExpanded(!expanded)}>
                       {expanded ? "Show less" : "Read more"}
