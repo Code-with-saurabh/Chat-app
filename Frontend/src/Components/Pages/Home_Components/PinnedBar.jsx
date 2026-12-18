@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { highlightMessage } from "../../../store/chatSlice.js";
+import { PinIcon } from "../../common/Icons.jsx";
 import { previewText } from "../../../Utilities/media.js";
 
 function PinnedBar() {
@@ -20,7 +21,7 @@ function PinnedBar() {
 
   return (
     <div className="pinnedBar">
-      <span aria-hidden="true">📌</span>
+      <PinIcon size={15} />
       <button type="button" className="pinnedText" onClick={show}>
         {previewText(current) || current.fileName}
       </button>

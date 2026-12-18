@@ -6,6 +6,7 @@ import GroupInfoModal from "../Groups/GroupInfoModal.jsx";
 import InvitationsModal from "../Groups/InvitationsModal.jsx";
 import ForwardModal from "./ForwardModal.jsx";
 import StarredModal from "./StarredModal.jsx";
+import ProfileModal from "./ProfileModal.jsx";
 import SettingsModal from "./SettingsModal.jsx";
 import { DisappearingModal, WallpaperModal } from "./ChatOptionsModal.jsx";
 
@@ -18,6 +19,7 @@ const MODALS = {
   settings: SettingsModal,
   wallpaper: WallpaperModal,
   disappearing: DisappearingModal,
+  profile: ProfileModal,
 };
 
 function ModalHost() {

@@ -10,7 +10,7 @@ import { mediaUrl, previewText } from "../../Utilities/media.js";
 import { requestNotificationPermission } from "../../Utilities/desktopNotification.js";
 import { dayLabel, formatTime } from "../../Utilities/format.js";
 import Avatar from "../common/Avatar.jsx";
-import { BellIcon } from "../common/Icons.jsx";
+import { BellIcon, CheckIcon } from "../common/Icons.jsx";
 
 const NotificationBell = () => {
   const dispatch = useDispatch();
@@ -44,11 +44,19 @@ const NotificationBell = () => {
           <div className="notifBackdrop" onClick={() => setOpen(false)} />
           <div className="notifPanel">
             <div className="notifHeader">
-              <span>Notifications</span>
-              <button type="button" onClick={markAllRead}>Mark all read</button>
+              <span>Notifications{unreadCount > 0 && <span className="notifCount">{unreadCount}</span>}</span>
+              <button type="button" onClick={markAllRead} disabled={unreadCount === 0}>
+                <CheckIcon size={13} />
+                Mark all read
+              </button>
             </div>
             <div className="notifList">
-              {items.length === 0 && <p className="notifEmpty">No notifications</p>}
+              {items.length === 0 && (
+                <div className="notifEmpty">
+                  <BellIcon size={28} />
+                  <span>You are all caught up</span>
+                </div>
+              )}
               {items.map((item) => (
                 <button
                   type="button"
@@ -63,6 +71,7 @@ const NotificationBell = () => {
                     <span className="notifText">{item.text || previewText(item.messageId) || "sent you a message"}</span>
                     <span className="notifTime">{dayLabel(item.createdAt)}, {formatTime(item.createdAt)}</span>
                   </span>
+                  {!item.isRead && <span className="unreadDot" aria-label="Unread" />}
                 </button>
               ))}
             </div>

@@ -11,6 +11,7 @@ export const ENDPOINTS = {
     ALL: "/users/allUsers",
     ME: "/users/me",
     UPDATE_PROFILE: "/users/update-profile",
+    BLOCK: (id) => `/users/${id}/block`,
   },
   MESSAGES: {
     CONVERSATION: "/messages/conversation",

@@ -7,15 +7,16 @@ import { disappearingChanged } from "../../store/chatSlice.js";
 import { setGroupTimer } from "../../store/groupsSlice.js";
 import { closeModal } from "../../store/uiSlice.js";
 import Modal from "../common/Modal.jsx";
+import { CheckIcon, ImageIcon } from "../common/Icons.jsx";
 import { WALLPAPERS } from "./wallpapers.js";
 
 const TIMERS = [
-  [0, "Off"],
-  [30, "30 seconds"],
-  [300, "5 minutes"],
-  [3600, "1 hour"],
-  [86400, "1 day"],
-  [604800, "7 days"],
+  [0, "Off", "Messages stay in the chat."],
+  [30, "30 seconds", "For quick, temporary messages."],
+  [300, "5 minutes", "Messages disappear after 5 minutes."],
+  [3600, "1 hour", "Messages disappear after 1 hour."],
+  [86400, "24 hours", "Messages disappear after 1 day."],
+  [604800, "7 days", "Messages disappear after 7 days."],
 ];
 
 export function WallpaperModal({ conversationId }) {
@@ -42,22 +43,33 @@ export function WallpaperModal({ conversationId }) {
   };
 
   return (
-    <Modal title="Chat wallpaper" onClose={() => dispatch(closeModal())}>
-      <div className="formRow">
+    <Modal
+      title="Chat wallpaper"
+      onClose={() => dispatch(closeModal())}
+      footer={<button type="button" className="btn-primary" onClick={() => dispatch(closeModal())}>Done</button>}
+    >
+      <h3 className="sectionTitle">Colours</h3>
+      <div className="swatchGrid">
         {WALLPAPERS.map(([value, label]) => (
           <button
             type="button"
             key={label}
             className={`swatch ${value ? `wp-${value}` : ""} ${current === value ? "selected" : ""}`}
+            aria-pressed={current === value}
             onClick={() => save(() => api.put(ENDPOINTS.CHATS.SETTING(conversationId), { wallpaper: value }))}
           >
-            {label}
+            {current === value && <span className="swatchTick"><CheckIcon size={12} /></span>}
+            <span className="swatchLabel">{label}</span>
           </button>
         ))}
       </div>
-      <label className="formLabel">
-        Or upload your own image (max 5 MB)
-        <input type="file" accept="image/*" onChange={upload} />
+
+      <h3 className="sectionTitle">Your own image</h3>
+      <label className="uploadBox">
+        <ImageIcon size={22} />
+        <span>Choose an image</span>
+        <small>JPG, PNG or WebP, up to 5 MB</small>
+        <input type="file" accept="image/*" className="srOnly" onChange={upload} />
       </label>
       {error && <p className="formError">{error}</p>}
     </Modal>
@@ -86,14 +98,20 @@ export function DisappearingModal({ conversationId }) {
   };
 
   return (
-    <Modal title="Disappearing messages" onClose={() => dispatch(closeModal())}>
-      <p className="mutedText">New messages are deleted for everyone after the chosen time.</p>
-      {TIMERS.map(([value, label]) => (
-        <label key={value} className="listRow">
-          <span className="grow">{label}</span>
-          <input type="radio" name="timer" checked={seconds === value} onChange={() => choose(value)} />
-        </label>
-      ))}
+    <Modal title="Disappearing messages" size="sm" onClose={() => dispatch(closeModal())}>
+      <p className="mutedText">New messages in this chat are deleted for everyone after the time you choose.</p>
+      <div className="sectionCard">
+        {TIMERS.map(([value, label, hint]) => (
+          <label key={value} className="listRow">
+            <span className="grow">
+              {label}
+              <small>{hint}</small>
+            </span>
+            <input type="radio" name="timer" className="srOnly" checked={seconds === value} onChange={() => choose(value)} />
+            <span className={`checkMark ${seconds === value ? "on" : ""}`}><CheckIcon size={12} /></span>
+          </label>
+        ))}
+      </div>
       {error && <p className="formError">{error}</p>}
     </Modal>
   );

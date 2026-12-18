@@ -5,12 +5,14 @@ import { mediaUrl } from "../../Utilities/media.js";
 import { closeModal } from "../../store/uiSlice.js";
 import Modal from "../common/Modal.jsx";
 import Avatar from "../common/Avatar.jsx";
+import { CheckIcon, SearchIcon, SendIcon } from "../common/Icons.jsx";
 
 function ForwardModal({ messageId }) {
   const dispatch = useDispatch();
   const users = useSelector((state) => state.users.list);
   const groups = useSelector((state) => state.groups.list);
   const [selected, setSelected] = useState([]);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -18,6 +20,7 @@ function ForwardModal({ messageId }) {
     ...groups.map((group) => ({ id: group.conversationId, name: group.name, image: group.image, isGroup: true })),
     ...users.map((user) => ({ id: user.id, name: user.username, image: user.profileImage, isGroup: false })),
   ];
+  const shown = targets.filter((target) => target.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const toggle = (id) =>
     setSelected((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
@@ -42,24 +45,41 @@ function ForwardModal({ messageId }) {
     });
   };
 
+  const names = targets.filter((target) => selected.includes(target.id)).map((target) => target.name).join(", ");
+
   return (
-    <Modal title="Forward to" onClose={() => dispatch(closeModal())}>
-      <div>
-        {targets.map((target) => (
+    <Modal
+      title="Forward message to"
+      onClose={() => dispatch(closeModal())}
+      footer={
+        <>
+          <span className="footerNote">{names || "Select one or more chats"}</span>
+          <button type="button" className="btn-primary" onClick={send} disabled={!selected.length || sending}>
+            <SendIcon size={16} />
+            {sending ? "Sending..." : "Forward"}
+          </button>
+        </>
+      }
+    >
+      <div className="searchField">
+        <SearchIcon size={16} />
+        <input className="formInput" placeholder="Search chats" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      <div className="scrollList tall">
+        {shown.length === 0 && <p className="emptyState">No chats found</p>}
+        {shown.map((target) => (
           <label key={target.id} className="listRow">
-            <Avatar src={mediaUrl(target.image)} alt={target.name} size={30} />
+            <Avatar src={mediaUrl(target.image)} alt={target.name} size={36} />
             <span className="grow">
               {target.name}
               {target.isGroup && <small>Group</small>}
             </span>
-            <input type="checkbox" checked={selected.includes(target.id)} onChange={() => toggle(target.id)} />
+            <input type="checkbox" className="srOnly" checked={selected.includes(target.id)} onChange={() => toggle(target.id)} />
+            <span className={`checkMark ${selected.includes(target.id) ? "on" : ""}`}><CheckIcon size={12} /></span>
           </label>
         ))}
       </div>
       {error && <p className="formError">{error}</p>}
-      <button type="button" className="btn-primary" onClick={send} disabled={!selected.length || sending}>
-        {sending ? "Sending..." : `Forward (${selected.length})`}
-      </button>
     </Modal>
   );
 }

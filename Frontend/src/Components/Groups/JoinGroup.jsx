@@ -45,26 +45,26 @@ function JoinGroup() {
 
   return (
     <div className="joinPage">
-      <div className="modalBox">
-        <div className="modalBody">
+      <div className="modalBox modal-sm">
+        <div className="modalBody joinBody">
           {!group && !message && <p className="mutedText">Loading...</p>}
           {group && (
             <>
-              <Avatar src={mediaUrl(group.image)} alt={group.name} size={72} />
-              <h2>{group.name}</h2>
-              <p className="mutedText">{group.memberCount} members</p>
-              {group.description && <p className="mutedText">{group.description}</p>}
+              <Avatar src={mediaUrl(group.image)} alt={group.name} size={88} />
+              <h2 className="joinTitle">{group.name}</h2>
+              <p className="mutedText">Group · {group.memberCount} members</p>
+              {group.description && <p className="joinDescription">{group.description}</p>}
               {group.requested && !group.isMember ? (
-                <p className="mutedText">Request sent. An admin has to approve it.</p>
+                <p className="requestSent">Request sent. An admin has to approve it.</p>
               ) : (
-                <button type="button" className="btn-primary" onClick={join}>
+                <button type="button" className="btn-primary joinBtn" onClick={join}>
                   {group.isMember ? "Open group" : group.approveJoin ? "Request to join" : "Join group"}
                 </button>
               )}
             </>
           )}
           {message && <p className="formError">{message}</p>}
-          <Link to="/" className="btn-ghost">Back to chats</Link>
+          <Link to="/" className="btn-ghost joinBtn">Back to chats</Link>
         </div>
       </div>
     </div>

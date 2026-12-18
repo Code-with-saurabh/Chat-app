@@ -3,6 +3,7 @@ const Conversation = require("../models/conversationSchema.models");
 const User = require("../models/userSchema.models");
 const { deliverMessage, emitToMembers, findMentions } = require("./deliver");
 const { createSocketLimiter } = require("./guard");
+const { isConversationBlocked } = require("../Utilities/blocks");
 const { findMemberConversation } = require("../Utilities/membership");
 const { isObjectId, isValidText } = require("../Utilities/validators");
 const { expiryFor, releaseMedia, toClientMessage, visibleFilter, getClearedAt } = require("../Utilities/chat");
@@ -52,6 +53,7 @@ module.exports = (io, socket) => {
 
         const conversation = await findMemberConversation(conversationId, userId);
         if (!conversation) return { error: "Conversation not found" };
+        if (await isConversationBlocked(conversation, userId)) return { error: "You cannot message this contact" };
 
         const parent = isObjectId(replyTo)
             ? await Message.exists({ _id: replyTo, conversationId: conversation._id })
@@ -80,9 +82,13 @@ module.exports = (io, socket) => {
             ...(await Promise.all(conversationIds.map((id) => findMemberConversation(id, userId)))),
             ...(await Promise.all(userIds.map((id) => directConversation(userId, String(id))))),
         ].filter(Boolean);
+        const allowed = [];
+        for (const target of targets) {
+            if (!(await isConversationBlocked(target, userId))) allowed.push(target);
+        }
 
         const source = found.message;
-        for (const conversation of targets) {
+        for (const conversation of allowed) {
             const message = new Message({
                 conversationId: conversation._id,
                 sender: userId,
@@ -96,7 +102,7 @@ module.exports = (io, socket) => {
             await deliverMessage(io, conversation, message, socket.user);
         }
 
-        return { ok: true, count: targets.length };
+        return { ok: true, count: allowed.length };
     });
 
     handle("editMessage", async ({ messageId, text }) => {

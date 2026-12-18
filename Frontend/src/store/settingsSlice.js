@@ -4,6 +4,7 @@ const initialState = {
   chats: {},
   preferences: { message: true, group: true, invite: true, status: true, sound: true, desktop: true },
   status: "",
+  blocked: [],
 };
 
 const settingsSlice = createSlice({
@@ -14,6 +15,10 @@ const settingsSlice = createSlice({
       state.chats = payload.chats;
       state.preferences = { ...initialState.preferences, ...payload.preferences };
       state.status = payload.status;
+      state.blocked = payload.blocked || [];
+    },
+    setBlocked: (state, { payload }) => {
+      state.blocked = payload;
     },
     setChatSetting: (state, { payload }) => {
       state.chats[payload.conversationId] = payload.setting;
@@ -28,5 +33,5 @@ const settingsSlice = createSlice({
   },
 });
 
-export const { loadSettings, setChatSetting, setPreferences, setStatus, clearSettings } = settingsSlice.actions;
+export const { loadSettings, setChatSetting, setPreferences, setStatus, setBlocked, clearSettings } = settingsSlice.actions;
 export default settingsSlice.reducer;

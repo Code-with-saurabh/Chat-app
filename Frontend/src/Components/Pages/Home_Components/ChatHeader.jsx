@@ -28,7 +28,10 @@ function ChatHeader({ user, group, conversationId, onToggleSearch }) {
     if (!isTyping && user.status) status = `${status} · ${user.status}`;
   }
 
-  const openInfo = () => group && dispatch(openModal({ name: "groupInfo", groupId: group.conversationId }));
+  const openInfo = () => {
+    if (group) dispatch(openModal({ name: "groupInfo", groupId: group.conversationId }));
+    else if (user) dispatch(openModal({ name: "profile", userId: user.id }));
+  };
 
   return (
     <div className="ChatInfo">
@@ -36,9 +39,13 @@ function ChatHeader({ user, group, conversationId, onToggleSearch }) {
         <BackIcon />
       </button>
 
-      {(user || group) && <Avatar key={image} src={mediaUrl(image)} alt={title} size={38} />}
+      {(user || group) && (
+        <button type="button" className="avatarLink" title={`${title} - view profile`} aria-label={`View ${title}`} onClick={openInfo}>
+          <Avatar key={image} src={mediaUrl(image)} alt={title} size={38} />
+        </button>
+      )}
 
-      <span className="nameP" onClick={openInfo} style={group ? { cursor: "pointer" } : undefined}>
+      <span className="nameP" onClick={openInfo} style={{ cursor: "pointer" }}>
         <span className="nameP-text">{title}</span>
         {status && <span className={`online-Status ${isTyping || user?.isOnline ? "is-online" : ""}`}>{status}</span>}
       </span>
@@ -46,7 +53,7 @@ function ChatHeader({ user, group, conversationId, onToggleSearch }) {
       <button type="button" className="icon-btn" onClick={onToggleSearch} aria-label="Search in conversation">
         <SearchIcon />
       </button>
-      {conversationId && <ChatMenu conversationId={conversationId} isGroup={Boolean(group)} />}
+      {conversationId && <ChatMenu conversationId={conversationId} isGroup={Boolean(group)} userId={user?.id} />}
     </div>
   );
 }

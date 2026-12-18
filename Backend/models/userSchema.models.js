@@ -34,6 +34,7 @@ const userSchema = new mongoose.Schema({
         sound: { type: Boolean, default: true },
         desktop: { type: Boolean, default: true },
     },
+    blockedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: "MainUser" }],
     lastSeen: {
         type: Date,
     },

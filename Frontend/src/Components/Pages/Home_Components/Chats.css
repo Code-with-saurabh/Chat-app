@@ -92,3 +92,25 @@
   color: var(--muted);
   font-size: 11px;
 }
+
+.Chats .userChat {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.rowBadges {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.rowBadges .chatBadge {
+  margin-top: 0;
+}
+
+.chatBadge.muted {
+  background: var(--muted);
+}

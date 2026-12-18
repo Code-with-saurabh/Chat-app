@@ -5,12 +5,13 @@ import { ENDPOINTS } from "../../../constants/api.js";
 import { highlightMessage } from "../../../store/chatSlice.js";
 import { getUserId } from "../../../Utilities/session.js";
 import { dayLabel, formatTime } from "../../../Utilities/format.js";
-import { CloseIcon } from "../../common/Icons.jsx";
+import { CloseIcon, SearchIcon } from "../../common/Icons.jsx";
 
 function ConversationSearch({ conversationId, username, members, onClose }) {
   const dispatch = useDispatch();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
+  const [searched, setSearched] = useState(false);
 
   useEffect(() => {
     if (!query.trim()) return undefined;
@@ -19,7 +20,10 @@ function ConversationSearch({ conversationId, username, members, onClose }) {
     const timer = setTimeout(async () => {
       try {
         const res = await api.get(ENDPOINTS.MESSAGES.SEARCH(conversationId), { params: { q: query } });
-        if (active) setResults(res.data.data || []);
+        if (active) {
+          setResults(res.data.data || []);
+          setSearched(true);
+        }
       } catch (error) {
         console.error("Search error:", error);
       }
@@ -33,17 +37,24 @@ function ConversationSearch({ conversationId, username, members, onClose }) {
 
   return (
     <div className="searchBar">
+      <SearchIcon size={16} />
       <input
         type="text"
         placeholder="Search in conversation..."
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setSearched(false);
+        }}
         onKeyDown={(event) => event.key === "Escape" && onClose()}
         autoFocus
       />
       <button type="button" className="icon-btn" aria-label="Close search" onClick={onClose}>
         <CloseIcon size={15} />
       </button>
+      {query.trim() && searched && results.length === 0 && (
+        <div className="searchResults"><p className="searchEmpty">No messages found</p></div>
+      )}
       {query.trim() && results.length > 0 && (
         <div className="searchResults">
           {results.map((message) => (

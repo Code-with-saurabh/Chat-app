@@ -17,6 +17,7 @@ const {
 const { AVATAR_OPTIONS } = require("../config/avatar");
 
 const { latestVisible } = require("../Utilities/chat");
+const { isObjectId } = require("../Utilities/validators");
 
 const PUBLIC_FIELDS = "Username ProfileImage lastSeen status";
 
@@ -149,4 +150,25 @@ const updateProfile = asyncHandler(async (req, res) => {
     );
 });
 
-module.exports = { getMe, searchUsers, getAllUsers, updateProfile };
+const changeBlock = (block) =>
+    asyncHandler(async (req, res) => {
+        const targetId = req.params.userId;
+        if (!isObjectId(targetId) || targetId === String(req.user._id)) {
+            throw new ApiError(400, "Invalid user");
+        }
+        if (!(await User.exists({ _id: targetId }))) {
+            throw new ApiError(404, "User not found");
+        }
+
+        const update = block ? { $addToSet: { blockedUsers: targetId } } : { $pull: { blockedUsers: targetId } };
+        const user = await User.findByIdAndUpdate(req.user._id, update, { new: true }).select("blockedUsers");
+        const blocked = user.blockedUsers.map(String);
+
+        req.app.get("io").to(String(req.user._id)).emit("blockedChanged", { blocked });
+        return res.status(200).json(new ApiResponse(200, { blocked }, block ? "User blocked" : "User unblocked"));
+    });
+
+const blockUser = changeBlock(true);
+const unblockUser = changeBlock(false);
+
+module.exports = { getMe, searchUsers, getAllUsers, updateProfile, blockUser, unblockUser };

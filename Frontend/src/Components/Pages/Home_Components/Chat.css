@@ -219,3 +219,20 @@
   opacity: 0.92;
   pointer-events: none;
 }
+
+.searchBar > svg { flex-shrink: 0; color: var(--muted); }
+.searchEmpty { margin: 0; padding: 16px; color: var(--muted); font-size: 13px; text-align: center; }
+
+.blockedBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 10px 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}

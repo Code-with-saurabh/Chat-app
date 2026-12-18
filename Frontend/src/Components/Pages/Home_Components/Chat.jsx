@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import api from "../../../Utilities/axios.js";
+import { ENDPOINTS } from "../../../constants/api.js";
+import { setBlocked } from "../../../store/settingsSlice.js";
+import { setNotice } from "../../../store/chatSlice.js";
 import "./Chat.css";
 import ChatHeader from "./ChatHeader.jsx";
 import ConversationSearch from "./ConversationSearch.jsx";
@@ -13,6 +17,8 @@ import Logo from "../../common/Logo.jsx";
 import { useAttachments } from "../../../hooks/useAttachments.js";
 
 function Conversation({ activeChat }) {
+  const dispatch = useDispatch();
+  const isBlocked = useSelector((state) => Boolean(activeChat.userId) && state.settings.blocked.includes(activeChat.userId));
   const user = useSelector((state) => state.users.list.find((item) => item.id === activeChat.userId));
   const messages = useSelector((state) => state.chat.messages);
   const isTyping = useSelector((state) => state.users.typingIds.includes(activeChat.userId));
@@ -78,7 +84,25 @@ function Conversation({ activeChat }) {
 
       {error && attachments.length === 0 && <p className="chatNotice">{error}</p>}
 
-      {conversationId && (
+      {isBlocked && (
+        <div className="blockedBar" role="status">
+          <span>You blocked this contact.</span>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() =>
+              api
+                .delete(ENDPOINTS.USERS.BLOCK(activeChat.userId))
+                .then((res) => dispatch(setBlocked(res.data.data.blocked)))
+                .catch(() => dispatch(setNotice("Could not unblock this contact.")))
+            }
+          >
+            Unblock
+          </button>
+        </div>
+      )}
+
+      {conversationId && !isBlocked && (
         <Input conversationId={conversationId} receiverId={activeChat.userId} members={group?.members} onFiles={addFiles} />
       )}
 

@@ -234,3 +234,12 @@ video.msgMedia {
 .retryBtn {
   color: var(--danger);
 }
+
+.Owner .msgMenuBtn,
+.Message .msgMenuBtn {
+  border: 1px solid var(--line);
+}
+
+.msgBubble {
+  user-select: text;
+}

@@ -9,6 +9,7 @@
   width: min(330px, calc(100vw - 32px));
   padding: 10px 12px;
   border: 1px solid var(--line);
+  border-left: 4px solid var(--brand-strong);
   border-radius: 14px;
   background: var(--surface);
   box-shadow: var(--shadow-pop);

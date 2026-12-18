@@ -1,0 +1,9 @@
+.ctxBackdrop { position: fixed; inset: 0; z-index: 60; }
+.ctxMenu { position: fixed; z-index: 61; min-width: 200px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 6px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-pop); animation: ctxIn 0.12s ease; }
+.ctxItem { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; font-size: 13.5px; text-align: left; }
+.ctxItem:hover, .ctxItem:focus-visible { background: var(--soft); }
+.ctxItem.danger { color: var(--danger); }
+.ctxIcon { display: inline-flex; flex-shrink: 0; width: 18px; color: var(--muted); }
+.ctxItem.danger .ctxIcon { color: var(--danger); }
+.ctxSeparator { height: 1px; margin: 5px 4px; background: var(--line); }
+@keyframes ctxIn { from { opacity: 0; transform: scale(0.96); } }

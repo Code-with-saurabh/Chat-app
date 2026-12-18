@@ -9,12 +9,12 @@ import { closeModal } from "../../store/uiSlice.js";
 import Modal from "../common/Modal.jsx";
 
 const OPTIONS = [
-  ["message", "New message notifications"],
-  ["group", "Group message notifications"],
-  ["invite", "Group invitation and join notifications"],
-  ["status", "Status update notifications"],
-  ["sound", "Message sound"],
-  ["desktop", "Browser (desktop) notifications"],
+  ["message", "New messages", "Alert me when someone sends me a message"],
+  ["group", "Group messages", "Alert me about messages in groups"],
+  ["invite", "Group invitations", "Invitations and join requests"],
+  ["status", "Status updates", "When a contact changes their status"],
+  ["sound", "Message sound", "Play a sound for new messages"],
+  ["desktop", "Desktop notifications", "Show alerts from the browser"],
 ];
 
 function SettingsModal() {
@@ -47,19 +47,32 @@ function SettingsModal() {
 
   return (
     <Modal title="Settings" onClose={() => dispatch(closeModal())}>
-      <label className="formLabel">
-        Your status
-        <input className="formInput" maxLength={140} value={draft} placeholder="Available" onChange={(event) => setDraft(event.target.value)} />
-      </label>
-      <button type="button" className="btn-ghost" onClick={saveStatus}>Update status</button>
+      <h3 className="sectionTitle">Your status</h3>
+      <div className="formRow">
+        <input
+          className="formInput statusInput"
+          maxLength={140}
+          value={draft}
+          placeholder="Available"
+          aria-label="Your status"
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <button type="button" className="btn-primary" onClick={saveStatus} disabled={draft === status}>Save</button>
+      </div>
 
       <h3 className="sectionTitle">Notifications</h3>
-      {OPTIONS.map(([key, label]) => (
-        <label key={key} className="listRow">
-          <span className="grow">{label}</span>
-          <input type="checkbox" checked={preferences[key]} onChange={(event) => toggle(key, event.target.checked)} />
-        </label>
-      ))}
+      <div className="sectionCard">
+        {OPTIONS.map(([key, label, hint]) => (
+          <label key={key} className="listRow">
+            <span className="grow">
+              {label}
+              <small>{hint}</small>
+            </span>
+            <input type="checkbox" className="srOnly" checked={preferences[key]} onChange={(event) => toggle(key, event.target.checked)} />
+            <span className="toggle" aria-hidden="true" />
+          </label>
+        ))}
+      </div>
       {preferences.desktop && window.Notification?.permission === "denied" && (
         <p className="mutedText">The browser has blocked notifications for this site. Allow them in the browser settings.</p>
       )}

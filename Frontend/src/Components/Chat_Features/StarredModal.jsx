@@ -8,6 +8,7 @@ import { useOpenChat, useOpenGroup } from "../../hooks/useOpenChat.js";
 import { highlightMessage } from "../../store/chatSlice.js";
 import { closeModal } from "../../store/uiSlice.js";
 import Modal from "../common/Modal.jsx";
+import { StarIcon } from "../common/Icons.jsx";
 
 function StarredModal({ conversationId }) {
   const dispatch = useDispatch();
@@ -50,15 +51,20 @@ function StarredModal({ conversationId }) {
   return (
     <Modal title="Starred messages" onClose={() => dispatch(closeModal())}>
       {error && <p className="formError">{error}</p>}
-      {items?.length === 0 && <p className="mutedText">No starred messages</p>}
+      {!items && !error && <p className="mutedText">Loading...</p>}
+      {items?.length === 0 && (
+        <div className="emptyState">
+          <StarIcon size={32} />
+          <span>No starred messages yet.<br />Open a message menu and choose Star to keep it here.</span>
+        </div>
+      )}
       {items?.map((message) => (
-        <button type="button" key={message._id} className="listRow" onClick={() => jump(message)}>
-          <span className="grow">
-            {previewText(message) || message.fileName}
-            <small>
-              {senderOf(message)} · {chatOf(message).name} · {dayLabel(message.createdAt)}, {formatTime(message.createdAt)}
-            </small>
+        <button type="button" key={message._id} className="starredItem" onClick={() => jump(message)}>
+          <span className="starredMeta">
+            <strong>{senderOf(message)}</strong>
+            <span>{chatOf(message).name} · {dayLabel(message.createdAt)}, {formatTime(message.createdAt)}</span>
           </span>
+          <span className="starredText">{previewText(message) || message.fileName}</span>
         </button>
       ))}
     </Modal>

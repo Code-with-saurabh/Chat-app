@@ -46,7 +46,12 @@ const saveSetting = async (req, conversationId, changes) => {
 const getSettings = asyncHandler(async (req, res) => {
     const items = await ChatSetting.find({ user: req.user._id });
     const chats = Object.fromEntries(items.map((item) => [String(item.conversation), toSetting(item)]));
-    return ok(res, { chats, preferences: req.user.notificationPrefs, status: req.user.status || "" });
+    return ok(res, {
+        chats,
+        preferences: req.user.notificationPrefs,
+        status: req.user.status || "",
+        blocked: (req.user.blockedUsers || []).map(String),
+    });
 });
 
 const updateSetting = asyncHandler(async (req, res) => {

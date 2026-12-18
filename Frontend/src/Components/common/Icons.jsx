@@ -153,3 +153,112 @@ export const ArrowDownIcon = (props) => (
     <path d="M12 5v14M6 13l6 6 6-6" />
   </Icon>
 );
+
+export const BellOffIcon = (props) => (
+  <Icon {...props}>
+    <path d="M9.2 4.6A6 6 0 0 1 18 10v4M6 16v-5a6 6 0 0 1 .3-1.9M4 18h13M10 21h4M3 3l18 18" />
+  </Icon>
+);
+export const ArchiveIcon = (props) => (
+  <Icon {...props}>
+    <rect x="3" y="4" width="18" height="4" rx="1.5" />
+    <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4" />
+  </Icon>
+);
+export const UnarchiveIcon = (props) => (
+  <Icon {...props}>
+    <rect x="3" y="4" width="18" height="4" rx="1.5" />
+    <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M12 17v-5M9.5 14.5 12 12l2.5 2.5" />
+  </Icon>
+);
+export const TrashIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+  </Icon>
+);
+export const PinIcon = (props) => (
+  <Icon {...props}>
+    <path d="m15 4 5 5-3 1-3 3 .5 4-1.5 1.5-4-4L4 20M9 9l-1-.5L7 7l4-3 4 4Z" />
+  </Icon>
+);
+export const StarIcon = ({ filled = false, ...props }) => (
+  <Icon {...props}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.500l6.100-.9L12 3Z" fill={filled ? "currentColor" : "none"} />
+  </Icon>
+);
+export const ReplyIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10 8V4l-7 7 7 7v-4c6 0 9 2 11 6-1-6-4-12-11-12Z" />
+  </Icon>
+);
+export const ForwardIcon = (props) => (
+  <Icon {...props}>
+    <path d="M14 8V4l7 7-7 7v-4c-6 0-9 2-11 6 1-6 4-12 11-12Z" />
+  </Icon>
+);
+export const CopyIcon = (props) => (
+  <Icon {...props}>
+    <rect x="8" y="8" width="12" height="12" rx="2.500" />
+    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+  </Icon>
+);
+export const EditIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16v4ZM13.500 6.500l4 4" />
+  </Icon>
+);
+export const InfoIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Icon>
+);
+export const ClockIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);
+export const BlockIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.600 5.600 12.800 12.800" />
+  </Icon>
+);
+export const CheckIcon = (props) => (
+  <Icon {...props}>
+    <path d="m5 12.500 4.500 4.500L19 7.500" />
+  </Icon>
+);
+export const UsersIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="9" cy="8" r="3.500" />
+    <path d="M2.500 20c.8-3.500 3.300-5.500 6.500-5.500s5.700 2 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c1.800.7 3 2.300 3.500 5.200" />
+  </Icon>
+);
+export const LinkIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1" />
+  </Icon>
+);
+export const SettingsIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800" />
+  </Icon>
+);
+export const ExitIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" />
+  </Icon>
+);
+export const ShieldIcon = (props) => (
+  <Icon {...props}>
+    <path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z" />
+  </Icon>
+);
+export const BroomIcon = (props) => (
+  <Icon {...props}>
+    <path d="m14 4 6 6M13 5l-7.500 7.500a2 2 0 0 0 0 2.800l3.200 3.200a2 2 0 0 0 2.800 0L19 11M4 20l3-3" />
+  </Icon>
+);

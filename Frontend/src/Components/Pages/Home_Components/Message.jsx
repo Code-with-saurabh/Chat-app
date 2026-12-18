@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "./Message.css";
 import "../../Chat_Features/features.css";
 import MessageMedia from "./MessageMedia.jsx";
+import ContextMenu from "../../common/ContextMenu.jsx";
+import Modal from "../../common/Modal.jsx";
 import { highlightMessage, removeMessage, setNotice, setReplyingTo } from "../../../store/chatSlice.js";
 import { openModal } from "../../../store/uiSlice.js";
 import { socket } from "../../../socket.js";
@@ -11,13 +12,22 @@ import { MAX_TEXT_LENGTH } from "../../../constants/limits.js";
 import { formatTime } from "../../../Utilities/format.js";
 import { previewText } from "../../../Utilities/media.js";
 import { tokenizeText, hrefFor } from "../../../Utilities/linkify.js";
-import { MoreIcon, TickIcon } from "../../common/Icons.jsx";
+import {
+  CopyIcon,
+  EditIcon,
+  ForwardIcon,
+  MoreIcon,
+  PinIcon,
+  ReplyIcon,
+  StarIcon,
+  TickIcon,
+  TrashIcon,
+} from "../../common/Icons.jsx";
 import { useSendMessage } from "../../../hooks/useSendMessage.js";
 
 const LONG_TEXT = 700;
 const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
-const MENU_WIDTH = 210;
-const MENU_HEIGHT = 400;
+const LONG_PRESS_MS = 500;
 
 const renderRichText = (value, names) =>
   tokenizeText(value, names).map((part, index) => {
@@ -45,6 +55,8 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
   const [menu, setMenu] = useState(null);
   const [draft, setDraft] = useState(null);
   const [expanded, setExpanded] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const pressTimer = useRef(null);
   const { _id, text = "", media, isDeleted, isEdited, status, conversationId, replyTo, reactions = [] } = message;
 
   const request = (event, payload) => {
@@ -72,21 +84,31 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
     sendMessage(conversationId, text, replyTo);
   };
 
-  const toggleMenu = (event) => {
+  const openMenuAt = (x, y) => !status && draft === null && setMenu({ x, y });
+
+  const openFromButton = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    setMenu({
-      left: Math.max(8, Math.min(rect.left, window.innerWidth - MENU_WIDTH - 8)),
-      top: Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - MENU_HEIGHT)),
-    });
+    openMenuAt(isOwner ? rect.right - 230 : rect.left, rect.bottom + 4);
   };
 
-  const run = (action) => () => {
-    setMenu(null);
-    action();
+  const openFromContext = (event) => {
+    if (status || draft !== null || event.target.closest("a")) return;
+    event.preventDefault();
+    openMenuAt(event.clientX, event.clientY);
   };
 
-  const react = (emoji) => run(() => request("reactMessage", { messageId: _id, emoji }));
-  const remove = (scope) => run(() => request("deleteMessage", { messageId: _id, scope }));
+  const startPress = (event) => {
+    if (event.pointerType !== "touch") return;
+    const { clientX, clientY } = event;
+    pressTimer.current = setTimeout(() => openMenuAt(clientX, clientY), LONG_PRESS_MS);
+  };
+  const cancelPress = () => clearTimeout(pressTimer.current);
+
+  const react = (emoji) => () => request("reactMessage", { messageId: _id, emoji });
+  const remove = (scope) => {
+    setDeleting(false);
+    request("deleteMessage", { messageId: _id, scope });
+  };
   const reply = () =>
     dispatch(setReplyingTo({ _id, text, sender: message.sender, messageType: message.messageType, isDeleted }));
 
@@ -96,14 +118,44 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
   const myReaction = reactions.find((item) => item.user === me)?.emoji;
   const grouped = reactions.reduce((all, item) => ({ ...all, [item.emoji]: (all[item.emoji] || 0) + 1 }), {});
 
-  const actions = [
-    !isDeleted && ["Reply", reply],
-    !isDeleted && ["Forward", () => dispatch(openModal({ name: "forward", messageId: _id }))],
-    !isDeleted && text && ["Copy", () => navigator.clipboard?.writeText(text)],
-    !isDeleted && [message.isStarred ? "Unstar" : "Star", () => request("starMessage", { messageId: _id })],
-    !isDeleted && [message.isPinned ? "Unpin" : "Pin", () => request("pinMessage", { messageId: _id })],
-    !isDeleted && isOwner && !media && ["Edit", () => setDraft(text)],
-  ].filter(Boolean);
+  const reactionHeader = !isDeleted && (
+    <div className="reactionRow">
+      {REACTIONS.map((emoji) => (
+        <button
+          type="button"
+          key={emoji}
+          className={emoji === myReaction ? "selected" : ""}
+          onClick={() => {
+            setMenu(null);
+            react(emoji)();
+          }}
+        >
+          {emoji}
+        </button>
+      ))}
+    </div>
+  );
+
+  const menuItems = [
+    { label: "Reply", icon: <ReplyIcon size={17} />, onClick: reply, hidden: isDeleted },
+    { label: "Copy", icon: <CopyIcon size={17} />, onClick: () => navigator.clipboard?.writeText(text), hidden: isDeleted || !text },
+    { label: "Forward", icon: <ForwardIcon size={17} />, onClick: () => dispatch(openModal({ name: "forward", messageId: _id })), hidden: isDeleted },
+    {
+      label: message.isPinned ? "Unpin" : "Pin",
+      icon: <PinIcon size={17} />,
+      onClick: () => request("pinMessage", { messageId: _id }),
+      hidden: isDeleted,
+    },
+    {
+      label: message.isStarred ? "Unstar" : "Star",
+      icon: <StarIcon size={17} filled={message.isStarred} />,
+      onClick: () => request("starMessage", { messageId: _id }),
+      hidden: isDeleted,
+    },
+    { label: "Edit", icon: <EditIcon size={17} />, onClick: () => setDraft(text), hidden: isDeleted || !isOwner || Boolean(media) },
+    { separator: true },
+    { label: "Delete", icon: <TrashIcon size={17} />, danger: true, onClick: () => setDeleting(true) },
+  ];
 
   return (
     <div className={`${isOwner ? "Owner" : "Message"} ${isHighlighted ? "highlighted" : ""}`}>
@@ -120,11 +172,19 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
                 onBlur={saveEdit}
                 autoFocus
               />
+              <span className="editHint">Enter to save · Esc to cancel</span>
             </div>
           ) : (
-            <div className={`msgBubble ${isDeleted ? "deletedBubble" : ""}`}>
+            <div
+              className={`msgBubble ${isDeleted ? "deletedBubble" : ""}`}
+              onContextMenu={openFromContext}
+              onPointerDown={startPress}
+              onPointerUp={cancelPress}
+              onPointerLeave={cancelPress}
+              onPointerCancel={cancelPress}
+            >
               {senderName && <span className="senderName">{senderName}</span>}
-              {message.isForwarded && !isDeleted && <span className="forwardTag">Forwarded</span>}
+              {message.isForwarded && !isDeleted && <span className="forwardTag"><ForwardIcon size={12} /> Forwarded</span>}
               {replyTo && !isDeleted && (
                 <button type="button" className="replyQuote" onClick={() => dispatch(highlightMessage(replyTo._id))}>
                   <strong>{replyName}</strong>
@@ -143,8 +203,8 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
                 </p>
               )}
               <span className="msgMeta">
-                {message.isStarred && <span className="editedTag" aria-label="Starred">★</span>}
-                {message.isPinned && <span className="editedTag" aria-label="Pinned">📌</span>}
+                {message.isStarred && <span className="metaIcon" aria-label="Starred"><StarIcon size={11} filled /></span>}
+                {message.isPinned && <span className="metaIcon" aria-label="Pinned"><PinIcon size={11} /></span>}
                 {isEdited && !isDeleted && <span className="editedTag">edited</span>}
                 {status === "sending" && <span className="editedTag">sending...</span>}
                 {status === "failed" && (
@@ -161,47 +221,50 @@ function Message({ message, isOwner, isHighlighted, onOpenMedia, senderName, rep
                 <div className="reactionBar">
                   {Object.entries(grouped).map(([emoji, count]) => (
                     <button type="button" key={emoji} className={emoji === myReaction ? "mine" : ""} onClick={react(emoji)}>
-                      {emoji} {count}
+                      {emoji} {count > 1 ? count : ""}
                     </button>
                   ))}
                 </div>
               )}
             </div>
           )}
-          {!status && (
-            <div className="msgActions">
-              <button type="button" className="msgMenuBtn" aria-label="Message options" onClick={toggleMenu}>
-                <MoreIcon size={15} />
-              </button>
-              {menu &&
-                createPortal(
-                  <>
-                    <div className="popBackdrop" onClick={() => setMenu(null)} />
-                    <div className="popMenu messageMenu" style={menu}>
-                      {!isDeleted && (
-                        <div className="reactionRow">
-                          {REACTIONS.map((emoji) => (
-                            <button type="button" key={emoji} className={emoji === myReaction ? "selected" : ""} onClick={react(emoji)}>
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {actions.map(([label, action]) => (
-                        <button type="button" key={label} onClick={run(action)}>{label}</button>
-                      ))}
-                      <button type="button" className="danger" onClick={remove("me")}>Delete for me</button>
-                      {isOwner && !isDeleted && (
-                        <button type="button" className="danger" onClick={remove("everyone")}>Delete for everyone</button>
-                      )}
-                    </div>
-                  </>,
-                  document.body
-                )}
-            </div>
+          {!status && draft === null && (
+            <button type="button" className="msgMenuBtn" aria-label="Message options" onClick={openFromButton}>
+              <MoreIcon size={15} />
+            </button>
           )}
         </div>
       </div>
+
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems} header={reactionHeader} onClose={() => setMenu(null)} />}
+
+      {deleting && (
+        <Modal
+          title="Delete message?"
+          size="sm"
+          onClose={() => setDeleting(false)}
+          footer={<button type="button" className="btn-ghost" onClick={() => setDeleting(false)}>Cancel</button>}
+        >
+          <div className="deleteChoices">
+            {isOwner && !isDeleted && (
+              <button type="button" className="deleteChoice danger" onClick={() => remove("everyone")}>
+                <TrashIcon size={18} />
+                <span>
+                  Delete for everyone
+                  <small>Everyone in the chat will see that it was deleted.</small>
+                </span>
+              </button>
+            )}
+            <button type="button" className="deleteChoice" onClick={() => remove("me")}>
+              <TrashIcon size={18} />
+              <span>
+                Delete for me
+                <small>Removes it from your device only.</small>
+              </span>
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
