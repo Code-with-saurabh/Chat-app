@@ -4,6 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import "./Sidebar.css";
 import Search from "./Search.jsx";
 import Chats from "./Chats.jsx";
+import { ChatIcon, UsersIcon } from "../../common/Icons.jsx";
 
 const time = (item) => new Date(item.lastMessage?.createdAt || item.createdAt || 0).getTime();
 
@@ -35,10 +36,27 @@ function Sidebar() {
   const groups = useSelector((state) => state.groups.list);
   const settings = useSelector((state) => state.settings.chats);
   const [showArchived, setShowArchived] = useState(false);
+  const [tab, setTab] = useState("chats");
 
   const items = useMemo(() => toItems(users, groups), [users, groups]);
-  const archived = items.filter((item) => settings[item.conversationId]?.archived);
-  const list = showArchived ? archived : items.filter((item) => !settings[item.conversationId]?.archived);
+
+  // Chats shows people only, Groups shows groups only - they never mix.
+  const active = useMemo(
+    () => items.filter((item) => (tab === "groups" ? item.isGroup : !item.isGroup)),
+    [items, tab]
+  );
+  const archived = active.filter((item) => settings[item.conversationId]?.archived);
+  const list = showArchived ? archived : active.filter((item) => !settings[item.conversationId]?.archived);
+
+  const switchTab = (next) => {
+    if (next === tab) return;
+    setTab(next);
+    setShowArchived(false);
+  };
+
+  let emptyText = "No chats yet";
+  if (tab === "groups") emptyText = "No groups yet";
+  if (showArchived) emptyText = "No archived chats";
 
   const rowVirtualizer = useVirtualizer({
     count: list.length,
@@ -52,14 +70,37 @@ function Sidebar() {
     <div className="Sidebar">
       <Search />
 
+      <div className="sidebarTabs" role="tablist" aria-label="Chat sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "chats"}
+          className={`sidebarTab ${tab === "chats" ? "active" : ""}`}
+          onClick={() => switchTab("chats")}
+        >
+          <ChatIcon size={15} />
+          <span>Chats</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "groups"}
+          className={`sidebarTab ${tab === "groups" ? "active" : ""}`}
+          onClick={() => switchTab("groups")}
+        >
+          <UsersIcon size={15} />
+          <span>Groups</span>
+        </button>
+      </div>
+
       {(archived.length > 0 || showArchived) && (
         <button type="button" className="archivedToggle" onClick={() => setShowArchived(!showArchived)}>
-          {showArchived ? "← Back to chats" : `Archived (${archived.length})`}
+          {showArchived ? `← Back to ${tab === "groups" ? "groups" : "chats"}` : `Archived (${archived.length})`}
         </button>
       )}
 
       <div ref={parentRef} className="chatList">
-        {loaded && list.length === 0 && <p className="chatListEmpty">{showArchived ? "No archived chats" : "No chats yet"}</p>}
+        {loaded && list.length === 0 && <p className="chatListEmpty">{emptyText}</p>}
         <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative", width: "100%" }}>
           {rowVirtualizer.getVirtualItems().map((row) => (
             <div
