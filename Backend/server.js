@@ -37,6 +37,10 @@ const waitForDatabase = async (retries = 10, delayMs = 3000) => {
 
 const keepAlive = () => {
     const interval = config.keepAliveIntervalMs;
+    if (!(interval > 0)) {
+        console.log("Keep-alive disabled (KEEP_ALIVE_INTERVAL_MS=0).");
+        return null;
+    }
     const ping = () => {
         const port = server.address() && server.address().port;
         if (!port) return;

@@ -6,7 +6,11 @@ const { buildObjectKey } = require("../utils/storageHelpers");
 const discardUpload = (file) => {
     const filePath = typeof file === "string" ? file : file?.path;
     if (!filePath) return Promise.resolve();
-    return fs.promises.unlink(filePath).catch(() => {});
+    return fs.promises.unlink(filePath).catch((error) => {
+        // Never silent: a local copy left behind after a successful cloud write
+        // would silently grow the disk and drift from what MongoDB references.
+        console.warn(`[storage] could not delete local copy "${filePath}": ${error.message}`);
+    });
 };
 
 // Multer keeps the upload on disk first. The local copy is removed ONLY after
