@@ -19,6 +19,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(sanitizeInput);
 
 app.use("/uploads/media", express.static(MEDIA_DIR));
+app.use("/uploads/files", require("./storage/routes/files.routes"));
 
 app.get("/", (req, res) => {
     res.send("Hello from the server!");
