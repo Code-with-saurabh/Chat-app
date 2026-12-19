@@ -59,35 +59,60 @@ This project is continuously improving as I learn more advanced backend and fron
 
 ## ✅ Currently Available
 
-- User Registration
-- User Login
-- JWT Authentication
-- Protected Routes
-- Real-Time Messaging
-- Online User Status
-- Responsive User Interface
-- MongoDB Integration
-- REST APIs
-- Socket.IO Communication
-- Secure Password Hashing
-- Cloud Deployment
+**Accounts & Security**
+- User Registration & Login
+- JWT access + refresh tokens with rotating, revocable sessions
+- Protected routes and authenticated Socket.IO handshake
+- bcrypt password hashing
+- Rate limiting on auth, search and upload routes
+- Input sanitisation and security headers
+- Block / unblock users
+
+**Messaging**
+- Real-time 1-1 messaging over Socket.IO
+- Online status, last seen, read receipts (delivered / seen)
+- Typing indicators
+- Emoji picker
+- Message reactions
+- Reply, forward, quote and copy
+- Message edit
+- Message delete (for me / for everyone)
+- Message pinning and starring
+- In-conversation message search
+- Media sharing — images, video, audio and PDF
+- Chat wallpaper, clear chat, disappearing messages
+
+**Groups**
+- Create, update and delete groups
+- Admin roles and granular permissions
+- Invite members, invite links, join by code, join requests
+- Promote / demote admins, remove members, leave group
+
+**Sidebar & Settings**
+- Chats / Groups tabs with archived chats
+- User search
+- Profiles — avatar, username, email, password, bio / status
+- In-app notifications (bell, unread badges, toasts)
+- Desktop notifications with per-type preferences
+- Dark / light / system theme
+
+**Infrastructure**
+- MongoDB Atlas
+- Hybrid upload chain: **DBByte (S3) → Cloudinary → local disk**
+- Backend delivery route for private buckets
+- Docker multi-stage images, Nginx serving the frontend
+- Docker Hub image for the backend
 
 ---
 
 ## 🚧 Upcoming Features
 
-- Emoji Support
-
-- User Profiles
 - Friend Requests
-- Push Notifications
-- File Sharing
-- Image Sharing
-- Message Reactions
-- Message Delete
-- Message Edit
-- User Search
- 
+- Web Push Notifications (Service Worker)
+
+Longer-term backlog lives in [Readme/FUTURE_FEATURES.md](./Readme/FUTURE_FEATURES.md):
+QR code profile sharing, stories / status, group voice rooms, collaborative
+whiteboard, group events and a shared task manager.
 
 ---
 
@@ -101,19 +126,26 @@ This project is continuously improving as I learn more advanced backend and fron
 - React Router DOM
 - Axios
 - Socket.IO Client
-- CSS
+- TanStack React Virtual
+- Plain CSS
 
 ## Backend
 
 - Node.js
 - Express.js
-- MongoDB
-- Mongoose
-- JWT
+- MongoDB + Mongoose
 - Socket.IO
-- bcrypt
-- Cookie Parser
+- JWT (access + refresh)
+- bcryptjs
+- express-rate-limit
 - Multer
+- AWS SDK for S3 + Cloudinary (hybrid uploads)
+
+## Tooling
+
+- Docker / Docker Compose
+- Nginx (production frontend)
+- ESLint
 
 ---
 
@@ -151,23 +183,28 @@ Chat-App
 │   ├── models
 │   ├── routes
 │   ├── Sockets
-│   ├── uploads
+│   ├── storage            # S3-compatible object storage module
 │   ├── Utilities
+│   ├── config
+│   ├── Scripts            # seed scripts
+│   ├── uploads
+│   ├── Dockerfile
 │   ├── app.js
-│   ├── server.js
-│   ├── package.json
-│   └── package-lock.json
+│   └── server.js
 │
 ├── Frontend
 │   ├── public
 │   ├── src
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── index.html
 │   ├── vite.config.js
-│   ├── eslint.config.js
-│   ├── package.json
-│   ├── package-lock.json
-│   └── README.md
+│   └── eslint.config.js
 │
+├── Readme                # screenshots + FUTURE_FEATURES.md
+├── docker-compose.yml
+├── docker-compose.dev.yml
+├── LICENSE
 └── README.md
 ```
 
@@ -276,26 +313,52 @@ npm run dev
 
 # 🔑 Environment Variables
 
+Copy the examples in `Backend/.env.example` and `Frontend/.env.example`.
+
 ## Backend (.env)
 
 ```env
-PORT=
-
+PORT=5000
+HOST=0.0.0.0
 MONGO_URI=
+CLIENT_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
 
 JWT_SECRET=
+JWT_REFRESH_SECRET=
 
-CLIENT_URL=
+# 0 = keep-alive self ping off (recommended, and the default)
+KEEP_ALIVE_INTERVAL_MS=0
+
+# Optional - Cloudinary fallback for uploads
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+# Optional - object storage. Leave STORAGE_PROVIDER empty for local uploads.
+# Hybrid chain: STORAGE_PROVIDER -> Cloudinary -> local disk.
+STORAGE_PROVIDER=dbbyte
+DBBYTE_ENDPOINT=https://s3.dbbyte.com
+DBBYTE_REGION=us-east-1
+DBBYTE_BUCKET=chat-app
+DBBYTE_ACCESS_KEY_ID=
+DBBYTE_SECRET_ACCESS_KEY=
+DBBYTE_CDN_BASE=
+# proxy = serve through /uploads/files (private bucket, default)
+# cdn   = public CDN URL, requires DBBYTE_CDN_BASE + a public bucket
+STORAGE_DELIVERY=proxy
 ```
+
+`STORAGE_PROVIDER` accepts `dbbyte`, `s3`, `r2` or `b2`. Credentials are read as
+`<PROVIDER>_ACCESS_KEY_ID` / `<PROVIDER>_SECRET_ACCESS_KEY`, with generic
+`STORAGE_*` names as a fallback.
 
 ---
 
 ## Frontend (.env)
 
 ```env
-VITE_API_URL=
-
-VITE_SOCKET_URL=
+VITE_API_URL=http://localhost:5000
 ```
 
 ---
@@ -316,43 +379,121 @@ https://fold-wry-gecko.abasthan.app/
 
 # 📡 API Overview
 
+All routes are mounted under `/api`.
+
+## Auth & Users
+
 | Method | Endpoint | Description |
 |---------|----------|-------------|
-| POST | /register | Register User |
-| POST | /login | Login User |
-| POST | /logout | Logout User |
-| GET | /users | Get Users |
-| GET | /messages | Fetch Messages |
-| POST | /message | Send Message |
+| POST | /api/users/register | Register (optional avatar) |
+| POST | /api/users/login | Login |
+| GET | /api/users/me | Current user |
+| GET | /api/users/search | Search users |
+| GET | /api/users/allUsers | All users |
+| POST | /api/users/update-profile | Update profile |
+| POST | /api/users/:userId/block | Block user |
+| DELETE | /api/users/:userId/block | Unblock user |
+| POST | /api/refresh-token | Rotate tokens |
+| POST | /api/logout | Logout |
+| POST | /api/logout-all | Logout everywhere |
+
+## Messages & Notifications
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | /api/messages/conversation | Create or open a conversation |
+| GET | /api/messages/conversation/:id | Fetch messages |
+| GET | /api/messages/search/:id | Search inside a conversation |
+| POST | /api/messages/media/:id | Send a media message |
+| GET | /api/messages/notifications | List notifications |
+| PUT | /api/messages/notifications/read | Mark notifications read |
+
+## Groups
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET / POST | /api/groups | List / create groups |
+| PATCH / DELETE | /api/groups/:groupId | Update / delete group |
+| GET | /api/groups/invitations | List invitations |
+| POST / DELETE | /api/groups/invitations/:invitationId | Respond to or cancel an invitation |
+| POST | /api/groups/:groupId/invitations | Invite members |
+| GET / POST | /api/groups/join/:code | Preview / join by invite link |
+| PUT | /api/groups/:groupId/permissions | Group permissions |
+| POST | /api/groups/:groupId/invite-link | Reset invite link |
+| POST | /api/groups/:groupId/leave | Leave group |
+| DELETE | /api/groups/:groupId/members/:userId | Remove member |
+| PUT | /api/groups/:groupId/admins/:userId | Promote / demote admin |
+| POST | /api/groups/:groupId/requests/:userId | Approve / reject join request |
+
+## Chat Settings
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | /api/chats/settings | All chat settings |
+| GET | /api/chats/starred | Starred messages |
+| PUT | /api/chats/preferences | Notification preferences |
+| PUT | /api/chats/status | Status text |
+| PUT | /api/chats/:conversationId/settings | Mute / archive / pin / wallpaper |
+| POST | /api/chats/:conversationId/wallpaper | Upload wallpaper image |
+| POST | /api/chats/:conversationId/clear | Clear chat |
+| PUT | /api/chats/:conversationId/disappearing | Disappearing messages |
+| GET | /uploads/files/* | Object storage delivery |
 
 ---
 
 # ⚡ Socket Events
 
+## Client → Server
+
 | Event | Description |
 |--------|-------------|
-| connection | User Connected |
-| disconnect | User Disconnected |
-| sendMessage | Send Message |
-| receiveMessage | Receive Message |
-| onlineUsers | Update Online Users |
+| sendMessage | Send a message |
+| editMessage | Edit a message |
+| deleteMessage | Delete for me / for everyone |
+| reactMessage | Add or remove a reaction |
+| forwardMessage | Forward to other conversations |
+| pinMessage | Pin or unpin |
+| starMessage | Star or unstar |
+| typing / stopTyping | Typing indicator |
+| groupTyping | Group typing indicator |
+
+## Server → Client
+
+| Event | Description |
+|--------|-------------|
+| receiveMessage | New message arrived |
+| messageEdited / messageRemoved / messagePatched | Message lifecycle updates |
+| messagesDelivered / messagesSeen | Read receipts |
+| userOnline / userOffline / userJoined / userUpdated | Presence and profile sync |
+| userTyping / userStopTyping / groupTyping | Typing state |
+| groupsChanged / invitationsChanged / chatSettingsChanged / blockedChanged | State sync |
+| newNotification | New notification |
 
 ---
 
 # 🛣 Roadmap
 
-- ✅ Authentication
-- ✅ JWT Authorization
-- ✅ Socket.IO Integration
-- ✅ Real-Time Messaging
-- ✅ Online Users
- 
-- ⏳ Typing Indicator
-- ⏳ Notifications
-- ⏳ Image Sharing
-- ⏳ File Upload
-- ⏳ Dark Mode
- 
+## ✅ Done
+
+- ✅ Authentication (JWT access + refresh) and authorisation
+- ✅ Socket.IO integration
+- ✅ Real-time messaging, online users, last seen, read receipts
+- ✅ Typing indicators
+- ✅ Reactions, reply, forward, edit, delete, pin, star
+- ✅ Group chats with roles, permissions and invitations
+- ✅ Message search, chat settings, wallpapers, disappearing messages
+- ✅ Emoji picker, user profiles, block / unblock
+- ✅ In-app and desktop notifications
+- ✅ Dark mode
+- ✅ Image and file upload with DBByte + Cloudinary fallback
+- ✅ Docker, Nginx and Docker Hub image
+
+## ⏳ Planned
+
+- ⏳ Friend requests
+- ⏳ Web push notifications
+- ⏳ QR code profile sharing, stories, voice rooms, whiteboard, events, tasks
+  (see [Readme/FUTURE_FEATURES.md](./Readme/FUTURE_FEATURES.md))
 
 ---
 
@@ -366,14 +507,12 @@ https://fold-wry-gecko.abasthan.app/
 
 # 📈 Future Improvements
 
-- Docker Support
 - Redis Caching
 - PostgreSQL + Prisma
 - CI/CD Pipeline
 - Unit Testing
 - Integration Testing
 - AWS Deployment
-- Nginx Reverse Proxy
 - Kubernetes Deployment
 - WebRTC Video Calling
 
@@ -400,9 +539,22 @@ During this project I learned:
 
 | Service | Platform |
 |----------|----------|
-| Frontend | Abasthan |
-| Backend | Abasthan |
+| Frontend | Abasthan (Nginx container) |
+| Backend | Abasthan + [Docker Hub](https://hub.docker.com/r/saurabhsharmaeasyskill01/chat-karo-backend) |
 | Database | MongoDB Atlas |
+| Object Storage | DBByte (S3-compatible), Cloudinary fallback |
+
+### Docker
+
+```bash
+docker compose up --build
+```
+
+Backend image only:
+
+```bash
+docker build -f Backend/Dockerfile --target production -t chat-karo-backend .
+```
 
 ---
 
