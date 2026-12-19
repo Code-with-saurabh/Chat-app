@@ -9,7 +9,9 @@ const config = {
     env: process.env.NODE_ENV || "development",
     host: process.env.HOST || "0.0.0.0",
     port: process.env.PORT ? toNumber(process.env.PORT, 0) : 0,
-    keepAliveIntervalMs: toNumber(process.env.KEEP_ALIVE_INTERVAL_MS, 5 * 60 * 1000),
+    // 0 = keep-alive off. It must be opted IN explicitly, otherwise Docker/Render
+    // (which have no .env) would fall back to pinging every 5 minutes.
+    keepAliveIntervalMs: toNumber(process.env.KEEP_ALIVE_INTERVAL_MS, 0),
     mongoUri: process.env.MONGO_URI,
     frontendUrl: process.env.FRONTEND_URL || process.env.CLIENT_URL || "",
     jwt: {
