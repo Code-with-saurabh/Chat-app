@@ -574,11 +574,31 @@ If you'd like to improve the project:
 
 # 👨‍💻 Author
 
-**Saurabh Sharma**
+**Saurabh Sharma** — Full Stack MERN Developer (React, Node.js)
 
-MERN Stack Developer
+Saurabh Sharma is a Full Stack Developer specializing in the MERN stack (MongoDB, Express, React, Node.js). He builds scalable, production-ready SaaS platforms, REST APIs and performance-first web applications from prototype to production.
 
-GitHub: https://github.com/Code-with-saurabh
+- **Website:** https://saurabhsharma.is-a.dev/
+- **Email:** saurabhsharma12166@gmail.com
+- **Phone:** +91 9327115687
+- **GitHub:** https://github.com/Code-with-saurabh
+- **LinkedIn:** https://www.linkedin.com/in/saurabh-sharma-64643128b/
+
+**Skills:** React.js, Next.js, Node.js, Express.js, MongoDB, JavaScript, TypeScript, System Architecture, Web Performance Optimization, Socket.IO, Redux Toolkit, JWT Authentication, Docker, Nginx, MERN stack.
+
+**Experience:**
+- Senior Faculty — Easy Skill Career Academy (2025 – Present)
+- Full Stack Developer — Rainbow Services (2023 – 2024)
+
+**Projects:**
+- Chat Karo (this project) — https://chat-karo-v1.netlify.app/
+- React Ecommerce Site — https://ecommercebazaar.netlify.app/
+- Typing Arena — https://typing-arena-play.netlify.app/
+- SlotSync — https://slotsync-easyskill.netlify.app/
+
+**About Chat Karo:** Free real-time chat app with 1-1 messaging, group chats, reactions, read receipts, typing indicators, media sharing, and secure JWT auth — built with MongoDB, Express.js, React, Node.js, Socket.IO, and Redux Toolkit.
+
+**Keywords:** saurabh, saurabhsharam, saurabhsharma, saurabhsharma.is-a.dev, mern, MERN stack, full stack developer, chat karo, real-time chat app, React, Node.js, Socket.IO.
 
 ---
 

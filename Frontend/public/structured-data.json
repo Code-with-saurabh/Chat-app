@@ -1,0 +1,201 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://chat-karo-v1.netlify.app/#webapp",
+      "name": "Chat Karo",
+      "alternateName": ["Chat Karo App", "chat karo", "ChatKaro", "Chat Karo MERN"],
+      "url": "https://chat-karo-v1.netlify.app/",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "en",
+      "description": "Chat Karo is a free real-time chat application built with the MERN stack (MongoDB, Express, React, Node.js), Socket.IO, Redux Toolkit, and JWT authentication by Saurabh Sharma, Full Stack MERN Developer (saurabhsharma.is-a.dev). Features include 1-1 messaging, group chats with admin roles, message reactions, reply/forward/edit/delete, pin and star messages, read receipts, typing indicators, online status, last seen, emoji picker, media sharing (images, video, audio, PDF), in-conversation search, chat wallpaper, disappearing messages, user profiles, block/unblock, desktop notifications, and dark/light theme.",
+      "keywords": "chat karo, free chat app, real-time chat, MERN, Saurabh Sharma, saurabh, saurabhsharam, saurabhsharma, saurabhsharam.is-a.dev, saurabhsharma.is-a.dev, mern, React chat, Node.js chat, Express, MongoDB, Socket.IO, Redux, JWT, group chat, messaging app",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Real-time 1-1 messaging over Socket.IO",
+        "Group chats with admin roles and invite links",
+        "Message reactions, reply, forward, edit, delete",
+        "Read receipts (delivered / seen) and typing indicators",
+        "Online status and last seen",
+        "Emoji picker",
+        "Media sharing — images, video, audio and PDF",
+        "Message pinning, starring, and in-chat search",
+        "Chat wallpaper, clear chat, disappearing messages",
+        "JWT access + refresh token authentication",
+        "bcrypt password hashing and rate limiting",
+        "Block and unblock users",
+        "User profiles with avatar, bio and status",
+        "Desktop notifications and dark / light / system theme",
+        "Docker and Nginx production deployment"
+      ],
+      "author": { "@id": "https://saurabhsharma.is-a.dev/#person" },
+      "creator": { "@id": "https://saurabhsharma.is-a.dev/#person" },
+      "publisher": { "@id": "https://saurabhsharma.is-a.dev/#person" },
+      "codeRepository": "https://github.com/Code-with-saurabh/Chat-app"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://saurabhsharma.is-a.dev/#person",
+      "name": "Saurabh Sharma",
+      "alternateName": ["saurabh", "saurabhsharam", "saurabhsharma", "Saurabh Sharma MERN", "Code with Saurabh"],
+      "url": "https://saurabhsharma.is-a.dev/",
+      "image": "https://saurabhsharma.is-a.dev/",
+      "jobTitle": "Full Stack MERN Developer",
+      "description": "Saurabh Sharma is a Full Stack Developer specializing in the MERN stack (MongoDB, Express, React, Node.js). He builds scalable, production-ready SaaS platforms, REST APIs and performance-first web applications from prototype to production. Senior Faculty at Easy Skill Career Academy (2025–Present) and former Full Stack Developer at Rainbow Services (2023–2024). Creator of Chat Karo, React Ecommerce Site, Typing Arena, and SlotSync.",
+      "email": "mailto:saurabhsharma12166@gmail.com",
+      "telephone": "+91-9327115687",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "IN"
+      },
+      "knowsAbout": [
+        "MERN stack",
+        "React.js",
+        "Next.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "JavaScript",
+        "TypeScript",
+        "System Architecture",
+        "Web Performance Optimization",
+        "Socket.IO",
+        "Real-time web applications",
+        "REST APIs",
+        "SaaS platforms",
+        "Redux Toolkit",
+        "JWT Authentication",
+        "Docker",
+        "Nginx"
+      ],
+      "worksFor": [
+        {
+          "@type": "Organization",
+          "name": "Easy Skill Career Academy",
+          "description": "Senior Faculty (2025 – Present)"
+        },
+        {
+          "@type": "Organization",
+          "name": "Rainbow Services",
+          "description": "Full Stack Developer (2023 – 2024)"
+        }
+      ],
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": "Full Stack MERN Developer",
+        "occupationalCategory": "15-1252.00"
+      },
+      "knows": "en",
+      "sameAs": [
+        "https://github.com/Code-with-saurabh",
+        "https://www.linkedin.com/in/saurabh-sharma-64643128b/",
+        "https://saurabhsharma.is-a.dev/"
+      ]
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://saurabhsharma.is-a.dev/#profile",
+      "url": "https://saurabhsharma.is-a.dev/",
+      "name": "Saurabh Sharma | Full Stack MERN Developer (React, Node.js)",
+      "mainEntity": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://chat-karo-v1.netlify.app/#website",
+      "url": "https://chat-karo-v1.netlify.app/",
+      "name": "Chat Karo",
+      "description": "Free real-time chat app by Saurabh Sharma — MERN stack messaging with groups, reactions, read receipts, and secure JWT auth.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://chat-karo-v1.netlify.app/#organization",
+      "name": "Chat Karo",
+      "url": "https://chat-karo-v1.netlify.app/",
+      "description": "Chat Karo is a free real-time chat application project by Saurabh Sharma, Full Stack MERN Developer.",
+      "founder": { "@id": "https://saurabhsharma.is-a.dev/#person" },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://chat-karo-v1.netlify.app/logo.svg"
+      },
+      "sameAs": [
+        "https://github.com/Code-with-saurabh/Chat-app",
+        "https://saurabhsharma.is-a.dev/"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Chat Karo — MERN Real-Time Chat App",
+      "description": "Open source real-time chat application built with MongoDB, Express.js, React, Node.js, Socket.IO, Redux Toolkit, and JWT authentication by Saurabh Sharma.",
+      "url": "https://github.com/Code-with-saurabh/Chat-app",
+      "codeRepository": "https://github.com/Code-with-saurabh/Chat-app",
+      "programmingLanguage": ["JavaScript"],
+      "runtimePlatform": "Web Browser",
+      "author": { "@id": "https://saurabhsharma.is-a.dev/#person" },
+      "license": "https://opensource.org/licenses/MIT"
+    },
+    {
+      "@type": "ItemList",
+      "name": "Projects by Saurabh Sharma",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Chat Karo",
+            "url": "https://chat-karo-v1.netlify.app/",
+            "applicationCategory": "CommunicationApplication",
+            "description": "Free real-time MERN chat app with groups, reactions, and JWT auth.",
+            "author": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "React Ecommerce Site",
+            "url": "https://ecommercebazaar.netlify.app/",
+            "applicationCategory": "BusinessApplication",
+            "description": "Ecommerce site built with React by Saurabh Sharma.",
+            "author": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Typing Arena",
+            "url": "https://typing-arena-play.netlify.app/",
+            "applicationCategory": "GameApplication",
+            "description": "Typing practice game by Saurabh Sharma.",
+            "author": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "SlotSync",
+            "url": "https://slotsync-easyskill.netlify.app/",
+            "applicationCategory": "BusinessApplication",
+            "description": "SlotSync scheduling app by Saurabh Sharma.",
+            "author": { "@id": "https://saurabhsharma.is-a.dev/#person" }
+          }
+        }
+      ]
+    }
+  ]
+}

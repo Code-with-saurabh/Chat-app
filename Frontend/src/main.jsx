@@ -6,8 +6,10 @@ import "./index.css";
 import App from "./App";
 import store from "./store/store";
 import { initTheme } from "./theme/theme.js";
+import { injectStructuredData } from "./seo/injectStructuredData.js";
 
 initTheme();
+injectStructuredData();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

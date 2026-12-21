@@ -1,0 +1,51 @@
+{
+  "name": "Chat Karo – Free Real-Time Chat App",
+  "short_name": "Chat Karo",
+  "description": "Free real-time chat app by Saurabh Sharma (saurabhsharma.is-a.dev), Full Stack MERN Developer. Groups, reactions, read receipts, typing indicators, secure JWT auth. React, Node.js, Socket.IO.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#161616",
+  "theme_color": "#ff7a45",
+  "lang": "en",
+  "categories": ["communication", "social", "productivity"],
+  "keywords": [
+    "chat karo",
+    "chat",
+    "real-time chat",
+    "messaging",
+    "MERN",
+    "Saurabh Sharma",
+    "saurabh",
+    "saurabhsharam",
+    "saurabhsharma",
+    "saurabhsharma.is-a.dev",
+    "mern",
+    "React",
+    "Node.js",
+    "Socket.IO",
+    "group chat"
+  ],
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Login",
+      "url": "/login",
+      "description": "Sign in to Chat Karo"
+    },
+    {
+      "name": "Sign Up",
+      "url": "/signup",
+      "description": "Create a free Chat Karo account"
+    }
+  ]
+}

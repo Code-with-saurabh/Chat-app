@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# SEO — Chat Karo by Saurabh Sharma (MERN)
+Sitemap: https://chat-karo-v1.netlify.app/sitemap.xml

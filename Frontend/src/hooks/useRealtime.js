@@ -187,7 +187,7 @@ export const useRealtime = () => {
 
     const updateTitle = () => {
       const count = selectUnreadCount(store.getState());
-      document.title = count > 0 ? `(${count}) Chat` : "Chat";
+      document.title = count > 0 ? `(${count}) Chat Karo` : "Chat Karo – Free Real-Time Chat";
     };
 
     Object.entries(handlers).forEach(([event, handler]) => socket.on(event, handler));
@@ -207,7 +207,7 @@ export const useRealtime = () => {
       clearTimeout(refreshTimer);
       clearTimeout(reconnectTimer);
       socket.disconnect();
-      document.title = "Chat";
+      document.title = "Chat Karo – Free Real-Time Chat";
     };
   }, [dispatch, store]);
 };
